@@ -51,3 +51,14 @@ export const hrefForCMSLink = (link?: CMSLink) => {
   }
   return link.url || undefined;
 };
+
+export const testIDForContentLink = (href: string | null | undefined) => {
+  const destination = href?.trim();
+  if (!destination) return undefined;
+  const identifier = destination
+    .replace(/^https?:\/\//i, '')
+    .replace(/[^a-z0-9]+/gi, '-')
+    .replace(/^-+|-+$/g, '')
+    .toLowerCase();
+  return identifier ? `cms-link-${identifier}` : undefined;
+};

@@ -5,7 +5,7 @@ import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {RemoteImage} from '../RemoteImage';
 import {colors, spacing} from '../../theme/tokens';
 import type {BlockOf} from '../../types/content';
-import {openContentLink} from './contentLinks';
+import {openContentLink, testIDForContentLink} from './contentLinks';
 
 export const HeroBlock = ({block, onNavigate}: {block: BlockOf<'restaurantHero'>; onNavigate: (path: string) => void}) => {
   const posthog = usePostHog();
@@ -28,7 +28,8 @@ export const HeroBlock = ({block, onNavigate}: {block: BlockOf<'restaurantHero'>
                 });
                 openContentLink(action.destination?.path || action.href, onNavigate);
               }}
-              style={styles.button}>
+              style={styles.button}
+              testID={testIDForContentLink(action.destination?.path || action.href)}>
               <Text style={styles.buttonText}>{action.label}</Text>
             </Pressable>
           ))}

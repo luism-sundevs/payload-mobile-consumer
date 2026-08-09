@@ -1,0 +1,10 @@
+appId: com.mobilerestaurant
+name: Android - Privacy destination
+---
+- openLink: casamaiz://legal/privacy_policy
+- extendedWaitUntil:
+    visible:
+      id: legal-privacy_policy
+    timeout: 60000
+- assertVisible:
+    id: legal-privacy_policy

@@ -65,6 +65,7 @@ yarn-error.log
 
 # testing
 /coverage
+/reports/
 
 # Yarn
 .yarn/*
@@ -76,3 +77,4 @@ yarn-error.log
 .env
 .env.*
 !.env.example
+!maestro/.env.failure

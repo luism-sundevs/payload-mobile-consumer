@@ -26,16 +26,30 @@ const request = async <T>(path: string): Promise<CachedResult<T>> => {
   const queryString = query();
   const cacheKey = `cms:${path}:${queryString}`;
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), CMS_REQUEST_TIMEOUT_MS);
+  let timedOut = false;
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, CMS_REQUEST_TIMEOUT_MS);
 
   try {
-    const response = await fetch(
-      `${CMS_URL}/api/content/v1/${path}?${queryString}`,
-      {
+    const response = await Promise.race([
+      fetch(`${CMS_URL}/api/content/v1/${path}?${queryString}`, {
         headers: {Accept: 'application/json'},
         signal: controller.signal,
-      },
-    );
+      }),
+      new Promise<never>((_, reject) => {
+        const timeoutHandle = setTimeout(() => {
+          reject(new Error('Content request timed out. Please try again.'));
+        }, CMS_REQUEST_TIMEOUT_MS);
+
+        controller.signal.addEventListener(
+          'abort',
+          () => clearTimeout(timeoutHandle),
+          {once: true},
+        );
+      }),
+    ]) as Response;
     if (!response.ok) {
       throw new Error(`Content request failed (${response.status}).`);
     }
@@ -75,7 +89,7 @@ const request = async <T>(path: string): Promise<CachedResult<T>> => {
     } catch (storageError) {
       if (__DEV__) console.warn('Cached CMS content could not be read.', storageError);
     }
-    if (error instanceof Error && error.name === 'AbortError') {
+    if (timedOut || (error instanceof Error && error.name === 'AbortError')) {
       throw new Error('Content request timed out. Please try again.');
     }
     throw error;

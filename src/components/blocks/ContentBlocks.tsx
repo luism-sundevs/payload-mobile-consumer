@@ -5,7 +5,7 @@ import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {RemoteImage} from '../RemoteImage';
 import {colors, spacing} from '../../theme/tokens';
 import type {BlockOf} from '../../types/content';
-import {openContentLink} from './contentLinks';
+import {openContentLink, testIDForContentLink} from './contentLinks';
 
 export const TextBlock = ({block}: {block: BlockOf<'textBlock'>}) => <View style={styles.text}><Text style={styles.eyebrow}>{block.eyebrow}</Text><Text accessibilityRole="header" style={styles.heading}>{block.heading}</Text><Text style={styles.body}>{block.body}</Text></View>;
 export const ImageBlock = ({block}: {block: BlockOf<'imageBlock'>}) => <View><RemoteImage height={340} media={block.mobileImage || block.image} />{block.caption ? <Text style={styles.caption}>{block.caption}</Text> : null}</View>;
@@ -26,7 +26,8 @@ export const CTABlock = ({block, onNavigate}: {block: BlockOf<'restaurantCTA'>; 
             });
             openContentLink(block.destination?.path || block.href, onNavigate);
           }}
-          style={styles.ctaButton}>
+          style={styles.ctaButton}
+          testID={testIDForContentLink(block.destination?.path || block.href)}>
           <Text style={styles.ctaButtonText}>{block.label}</Text>
         </Pressable>
       ) : null}

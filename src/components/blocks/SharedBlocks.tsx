@@ -7,13 +7,13 @@ import {submitFormSubmission} from '../../api/forms';
 import {colors, spacing} from '../../theme/tokens';
 import type {ArchiveItem, BlockOf, FormField} from '../../types/content';
 import {RemoteImage} from '../RemoteImage';
-import {hrefForCMSLink, openContentLink} from './contentLinks';
+import {hrefForCMSLink, openContentLink, testIDForContentLink} from './contentLinks';
 import {RichText} from './RichText';
 
 type NavigationProps = {onNavigate: (path: string) => void};
 
 const Action = ({href, label, onNavigate}: NavigationProps & {href?: string; label: string}) => (
-  <Pressable accessibilityRole="link" onPress={() => openContentLink(href, onNavigate)} style={styles.button}>
+  <Pressable accessibilityRole="link" onPress={() => openContentLink(href, onNavigate)} style={styles.button} testID={testIDForContentLink(href)}>
     <Text style={styles.buttonText}>{label}</Text>
   </Pressable>
 );

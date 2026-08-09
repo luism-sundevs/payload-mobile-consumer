@@ -1,0 +1,20 @@
+appId: com.mobilerestaurant
+name: Android - CMS Home to Menu
+---
+- launchApp:
+    clearState: true
+    stopApp: true
+- extendedWaitUntil:
+    visible:
+      id: cms-page-home-list
+    timeout: 180000
+- assertVisible:
+    id: cms-link-menu
+- tapOn:
+    id: cms-link-menu
+- extendedWaitUntil:
+    visible:
+      id: cms-page-menu-list
+    timeout: 60000
+- assertVisible:
+    id: cms-page-menu-list

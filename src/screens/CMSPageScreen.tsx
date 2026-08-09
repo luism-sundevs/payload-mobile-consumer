@@ -87,7 +87,6 @@ export const CMSPageScreen = ({slug}: {slug: string}) => {
       : 0;
     setScrollPercent(current => current === nextPercent ? current : nextPercent);
   }, []);
-
   if (loading && !page) return <ScreenState />;
   if (error && !page) return <ScreenState message={error} onRetry={reload} />;
 

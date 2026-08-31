@@ -10,7 +10,7 @@ import {openContentLink} from './contentLinks';
 export const HeroBlock = ({block, onNavigate}: {block: BlockOf<'restaurantHero'>; onNavigate: (path: string) => void}) => {
   const posthog = usePostHog();
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID="block-restaurantHero">
       <View style={styles.copy}>
         <Text style={styles.eyebrow}>{block.eyebrow}</Text>
         <Text accessibilityRole="header" style={styles.title}>{block.headline}</Text>
@@ -19,7 +19,9 @@ export const HeroBlock = ({block, onNavigate}: {block: BlockOf<'restaurantHero'>
           {block.actions?.map(action => (
             <Pressable
               accessibilityRole="link"
+              accessibilityLabel={action.label}
               key={action.label}
+              testID={`hero-cta-${action.label}`}
               onPress={() => {
                 posthog.capture('hero_cta_tapped', {
                   label: action.label,

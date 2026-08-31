@@ -3,7 +3,7 @@
 Native React Native application for iOS and Android, powered by the versioned
 Payload CMS content API.
 
-Assessment branch: `assessment/juan-de-la-cruz`.
+Assessment branch: `assessment/alfonso-delacruz`.
 
 API contract tests and Playwright coverage for the website live in the separate
 repository `casa-maiz-quality-automation`. The defect report is in that
@@ -25,20 +25,20 @@ English.
 
 ## Risk model
 
-| Risk | Layer | Why this layer |
-| --- | --- | --- |
-| Versioned contract rejection and cache write failure | Jest (`ContentAPI`) | Deterministic fetch/AsyncStorage mocks; no device |
-| `nextChangeAt` cache boundary | Jest (`MediaAndCacheBoundaries`, `ContentCache`) | Controlled `now`; E2E cannot freeze CMS schedules |
-| Unknown / empty / image-less CMS blocks | RNTL (`HeroBlock`, `CMSPageScreen`, baseline `BlockRenderer`) | Prove the React tree does not crash |
-| CMS destination resolution | Jest (`routeForPath`, `contentLinks`) | Pure mapping; E2E would overfit to current nav copy |
-| Alert dismiss, delay trigger, Privacy CTA | RNTL (`ContentAlerts.interaction`) | Fake timers; Maestro still covers the live alert when present |
-| Stale bootstrap after a failed refresh | RNTL (`AppContentProvider`) | Effect + state without a device |
-| Hung request cancellation | Jest (`ContentAPI` timeout) | Fake timers + AbortController |
-| iOS vs Android store URL | RNTL (`OperationalGate.platform`) | `Platform.OS` mocked only at that boundary |
-| Accessible names, roles, media alt, retry | RNTL (`Accessibility`, `UserFacingStates`) | Semantics, not screenshots |
-| Home → Menu using CMS-driven tabs | Maestro iOS (Android documented) | Real navigation chrome |
-| Privacy via CMS alert destination or notice | Maestro | Highest stable live journey in this build |
-| Offline launch without cache | Maestro Android airplane mode | iOS Simulator has no equivalent airplane API |
+| Risk                                                 | Layer                                                         | Why this layer                                                |
+| ---------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------- |
+| Versioned contract rejection and cache write failure | Jest (`ContentAPI`)                                           | Deterministic fetch/AsyncStorage mocks; no device             |
+| `nextChangeAt` cache boundary                        | Jest (`MediaAndCacheBoundaries`, `ContentCache`)              | Controlled `now`; E2E cannot freeze CMS schedules             |
+| Unknown / empty / image-less CMS blocks              | RNTL (`HeroBlock`, `CMSPageScreen`, baseline `BlockRenderer`) | Prove the React tree does not crash                           |
+| CMS destination resolution                           | Jest (`routeForPath`, `contentLinks`)                         | Pure mapping; E2E would overfit to current nav copy           |
+| Alert dismiss, delay trigger, Privacy CTA            | RNTL (`ContentAlerts.interaction`)                            | Fake timers; Maestro still covers the live alert when present |
+| Stale bootstrap after a failed refresh               | RNTL (`AppContentProvider`)                                   | Effect + state without a device                               |
+| Hung request cancellation                            | Jest (`ContentAPI` timeout)                                   | Fake timers + AbortController                                 |
+| iOS vs Android store URL                             | RNTL (`OperationalGate.platform`)                             | `Platform.OS` mocked only at that boundary                    |
+| Accessible names, roles, media alt, retry            | RNTL (`Accessibility`, `UserFacingStates`)                    | Semantics, not screenshots                                    |
+| Home → Menu using CMS-driven tabs                    | Maestro iOS (Android documented)                              | Real navigation chrome                                        |
+| Privacy via CMS alert destination or notice          | Maestro                                                       | Highest stable live journey in this build                     |
+| Offline launch without cache                         | Maestro Android airplane mode                                 | iOS Simulator has no equivalent airplane API                  |
 
 ## Test architecture
 
@@ -161,15 +161,15 @@ bundle exec pod install
 
 ## Configuration
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `CMS_URL` | Public Payload CMS | Versioned content and form API |
-| `WEBSITE_URL` | Public website consumer | Web fallback and reservations |
-| `CMS_REQUEST_TIMEOUT_MS` | `10000` | Network timeout in milliseconds |
-| `DEFAULT_MARKET` | `MX` | Market sent to the targeting API |
-| `ENABLE_ANALYTICS` | `false` | Enables PostHog only when a token is also present |
-| `POSTHOG_PROJECT_TOKEN` | Empty | Public PostHog project token |
-| `POSTHOG_HOST` | US PostHog cloud | PostHog ingestion host |
+| Variable                 | Default                 | Purpose                                           |
+| ------------------------ | ----------------------- | ------------------------------------------------- |
+| `CMS_URL`                | Public Payload CMS      | Versioned content and form API                    |
+| `WEBSITE_URL`            | Public website consumer | Web fallback and reservations                     |
+| `CMS_REQUEST_TIMEOUT_MS` | `10000`                 | Network timeout in milliseconds                   |
+| `DEFAULT_MARKET`         | `MX`                    | Market sent to the targeting API                  |
+| `ENABLE_ANALYTICS`       | `false`                 | Enables PostHog only when a token is also present |
+| `POSTHOG_PROJECT_TOKEN`  | Empty                   | Public PostHog project token                      |
+| `POSTHOG_HOST`           | US PostHog cloud        | PostHog ingestion host                            |
 
 The app remains fully usable when analytics is disabled or unconfigured.
 
@@ -234,11 +234,11 @@ and confirm `adb devices` lists the target.
 
 ### Artifacts
 
-| Output | Location |
-| --- | --- |
-| JUnit | `reports/e2e/<platform>-junit.xml` |
-| Maestro debug (screenshots, logs) | `reports/e2e/<platform>-debug/` |
-| CMS env snapshot used by the run | `reports/e2e/<platform>-cms-env.json` |
+| Output                            | Location                              |
+| --------------------------------- | ------------------------------------- |
+| JUnit                             | `reports/e2e/<platform>-junit.xml`    |
+| Maestro debug (screenshots, logs) | `reports/e2e/<platform>-debug/`       |
+| CMS env snapshot used by the run  | `reports/e2e/<platform>-cms-env.json` |
 
 ## Accessibility automation
 

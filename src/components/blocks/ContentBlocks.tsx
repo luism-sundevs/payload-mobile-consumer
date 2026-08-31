@@ -12,12 +12,14 @@ export const ImageBlock = ({block}: {block: BlockOf<'imageBlock'>}) => <View><Re
 export const CTABlock = ({block, onNavigate}: {block: BlockOf<'restaurantCTA'>; onNavigate: (path: string) => void}) => {
   const posthog = usePostHog();
   return (
-    <View style={styles.cta}>
+    <View style={styles.cta} testID="block-restaurantCTA">
       <Text accessibilityRole="header" style={styles.ctaHeading}>{block.headline}</Text>
       <Text style={styles.ctaBody}>{block.description}</Text>
       {block.label ? (
         <Pressable
           accessibilityRole="link"
+          accessibilityLabel={block.label}
+          testID="restaurant-cta-link"
           onPress={() => {
             posthog.capture('cta_tapped', {
               label: block.label ?? null,

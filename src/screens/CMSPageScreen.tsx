@@ -10,19 +10,11 @@ import {ContentAlerts, type ContentAlertEvent} from '../components/ContentAlerts
 import {ScreenState} from '../components/ScreenState';
 import {useAppContent} from '../context/AppContentContext';
 import {useCMSPage} from '../context/useCMSPage';
+import {routeForPath} from '../navigation/routeForPath';
 import {colors, spacing} from '../theme/tokens';
 import type {ContentBlock} from '../types/content';
 
 type Navigation = NavigationProp<Record<string, object | undefined>>;
-
-const routeForPath = (path: string) => {
-  if (path === '/') return {name: 'Home'};
-  if (path === '/menu') return {name: 'Menu'};
-  if (path === '/reservas') return {name: 'Reservations'};
-  if (path === '/reorder') return {name: 'Reorder'};
-  if (path.startsWith('/legal/')) return {name: 'Legal', params: {key: path.replace('/legal/', '')}};
-  return null;
-};
 
 export const CMSPageScreen = ({slug}: {slug: string}) => {
   const navigation = useNavigation<Navigation>();

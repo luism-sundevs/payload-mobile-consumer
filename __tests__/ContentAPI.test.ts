@@ -74,3 +74,25 @@ test('rejects unsupported contracts and removes invalid cache entries', async ()
   await expect(contentAPI.bootstrap()).rejects.toThrow('Unsupported content contract version: 2.0.');
   expect(AsyncStorage.removeItem).toHaveBeenCalled();
 });
+
+test('cancels a hung request when the timeout elapses, using fake timers', async () => {
+  jest.useFakeTimers();
+  fetchMock.mockImplementation((_url, options) => {
+    return new Promise((_resolve, reject) => {
+      options.signal.addEventListener('abort', () => {
+        const error = new Error('Aborted');
+        error.name = 'AbortError';
+        reject(error);
+      });
+    });
+  });
+
+  try {
+    const pending = contentAPI.bootstrap();
+    const expectation = expect(pending).rejects.toThrow('Content request timed out. Please try again.');
+    await jest.advanceTimersByTimeAsync(10_000);
+    await expectation;
+  } finally {
+    jest.useRealTimers();
+  }
+});

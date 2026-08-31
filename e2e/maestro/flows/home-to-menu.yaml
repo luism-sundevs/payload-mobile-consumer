@@ -1,0 +1,21 @@
+appId: ${APP_ID}
+tags:
+  - critical
+  - home-menu
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: "cms-page-home"
+    timeout: 20000
+- assertVisible:
+    id: "cms-page-home"
+- tapOn:
+    id: "tab-menu"
+- extendedWaitUntil:
+    visible:
+      id: "cms-page-menu"
+    timeout: 15000
+- assertVisible:
+    id: "cms-page-menu"

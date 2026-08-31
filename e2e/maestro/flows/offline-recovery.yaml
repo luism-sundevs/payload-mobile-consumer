@@ -1,0 +1,27 @@
+appId: ${APP_ID}
+tags:
+  - degradation
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "cms-page-home"
+    timeout: 20000
+- setAirplaneMode: enabled
+- launchApp:
+    stopApp: true
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: "retry-button"
+    timeout: 20000
+- setAirplaneMode: disabled
+- tapOn:
+    id: "retry-button"
+- extendedWaitUntil:
+    visible:
+      id: "cms-page-home"
+    timeout: 20000
+- assertVisible:
+    id: "cms-page-home"

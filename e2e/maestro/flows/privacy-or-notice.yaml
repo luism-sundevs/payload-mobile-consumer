@@ -1,0 +1,30 @@
+appId: ${APP_ID}
+tags:
+  - privacy
+  - operational
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "cms-page-home"
+    timeout: 20000
+- runFlow:
+    when:
+      visible:
+        id: "operational-notice"
+    commands:
+      - assertVisible:
+          id: "operational-notice"
+- runFlow:
+    when:
+      visible:
+        id: "content-alert-top-bar"
+    commands:
+      - tapOn: ${PRIVACY_ACTION_LABEL}
+      - extendedWaitUntil:
+          visible:
+            id: "legal-privacy_policy"
+          timeout: 15000
+      - assertVisible:
+          id: "legal-privacy_policy"
+      - assertVisible: ${PRIVACY_TITLE}

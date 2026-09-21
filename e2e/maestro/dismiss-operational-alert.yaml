@@ -1,0 +1,22 @@
+appId: com.mobilerestaurant
+
+---
+- launchApp:
+    clearState: true
+
+- extendedWaitUntil:
+    visible:
+      id: "cms-page-home"
+    timeout: 60000
+
+- assertVisible:
+    id: "content-alert-top-bar"
+
+- assertVisible:
+    id: "dismiss-top-bar-alert"
+
+- tapOn:
+    id: "dismiss-top-bar-alert"
+
+- assertNotVisible:
+    id: "content-alert-top-bar"

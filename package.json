@@ -4,14 +4,16 @@
   "version": "2.4.0",
   "private": true,
   "scripts": {
-    "android": "react-native run-android",
-    "ios": "react-native run-ios",
-    "lint": "eslint .",
-    "start": "react-native start",
-    "test": "jest",
-    "test:ci": "jest --runInBand --coverage",
-    "typecheck": "tsc --noEmit"
-  },
+  "android": "react-native run-android",
+  "ios": "react-native run-ios",
+  "lint": "eslint .",
+  "start": "react-native start",
+  "test": "jest",
+  "test:ci": "jest --runInBand --coverage",
+  "test:e2e": "maestro test e2e/maestro",
+  "test:e2e:report": "maestro test e2e/maestro --format junit --output reports/maestro/maestro-results.xml --test-output-dir reports/maestro/artifacts --debug-output reports/maestro/debug",
+  "typecheck": "tsc --noEmit"
+},
   "dependencies": {
     "@react-native-async-storage/async-storage": "^3.1.1",
     "@react-native/new-app-screen": "0.86.0",

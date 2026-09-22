@@ -1,0 +1,28 @@
+appId: com.casamaiz.consumer
+testFlows:
+  - flow: flows/home-menu.yaml
+  - flow: flows/offline-recovery.yaml
+  - flow: flows/back-gesture.yaml
+
+# Android emulator configuration
+androidEnvironment:
+  emulatorName: Pixel_4_API_33  # Can be overridden via env var
+  waitForAppLaunch: 10000
+
+# Output configuration
+output:
+  resultsDir: ../../reports/e2e/maestro
+  screenshotsOnFailure: true
+  videoOnFailure: true
+  logsOnFailure: true
+
+# Retry configuration
+retry:
+  maxAttempts: 1
+  enabled: false
+
+# Timeouts (milliseconds)
+timeout:
+  default: 30000
+  element: 10000
+  navigation: 15000

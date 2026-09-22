@@ -35,33 +35,29 @@
 
 ---
 
-## Phase 2: API & Contract Tests
+## Phase 2: API & Contract Tests (Synchronized)
 
-**Status:** 🔲 **Planned**
+**Status:** 🔄 **In Progress** (contract sync + schema generation complete, synchronized with automation repo)
 
-**Objective:** Comprehensive API validation anchored on OpenAPI divergence (A4). Bootstrap + delivery context (B1–B3). Media + scheduling (E2, F1).
+**Objective:** Synchronize contract infrastructure with automation repo. Fetch OpenAPI, generate Zod schemas, establish drift detection.
 
-### Risk Coverage
-- **A1–A4:** Envelope + OpenAPI divergence (defect hunting ground)
-- **B1–B3:** Bootstrap targeting (platform, appVersion, market, audience)
-- **E2:** Media URL validation
-- **F1:** `nextChangeAt` expiry logic
+### Deliverables (Phase 2, Mobile Context)
+- [x] OpenAPI snapshot synchronized (VERSION hash: 9b4ddfb4)
+- [x] Zod schemas generated (bootstrap, pages) — identical to automation
+- [x] `contracts:check` operational (pre-push drift gate)
+- [x] Risk model + fixtures guidance + DOD documented (shared across repos)
+- [x] Defect policies established (known-failures.md)
 
-### Expected Deliverables
-- [ ] Fetch + normalize OpenAPI snapshot
-- [ ] Generate bootstrap.schema.ts, pages.schema.ts (full detail)
-- [ ] ContentApi facade + use-cases
-- [ ] 8–10 API test files (named by risk ID)
-- [ ] A4 defect hunting tests (`test.failing` + DEF-001)
-- [ ] `docs/defects/known-failures.md` policy
-- [ ] Docs: 04-risk-model.md, 06-fixtures.md, 07-dod.md
-- [ ] Update 08-phases.md + ai-log.md
+### Mobile-Specific Phase 3 Scope
+- RNTL component + integration tests (C1, C3, D1–D3, E1, F1–F3, G1, G3, H1)
+- BlockTypeRegistry, navigation resolver, async/cache, accessibility
+- Maestro E2E setup (Phase 4)
 
-### Estimated Effort
-- Commits: 15–20
-- Test files: 8–10
-- Lines of code: 2000–2500
-- Duration: 2–3 days
+### Gate Criteria
+- `npm run typecheck` ✅
+- `npm run lint` ✅
+- `npm test` ✅ (A1–A3 from Phase 1)
+- `npm run contracts:check` ✅ (VERSION: 9b4ddfb4)
 
 ---
 

@@ -103,12 +103,14 @@ export class DestinationResolver {
     // Try path first
     if (destination.path) {
       const resolved = this.resolvePath(destination.path);
-      if (resolved.isValid) {
+      // Return the result even if invalid (don't fall through to key)
+      // This ensures we preserve the type (deeplink/external/internal)
+      if (resolved.type !== 'internal' || resolved.isValid) {
         return resolved;
       }
     }
 
-    // Try key second (for backward compat)
+    // Try key second (for backward compat), but only if path doesn't exist or is invalid internal
     if (destination.key) {
       const resolved = this.resolveKey(destination.key);
       if (resolved.isValid) {
@@ -116,7 +118,15 @@ export class DestinationResolver {
       }
     }
 
-    // Fallback to home
+    // If we have a path that resolved but was invalid, return that
+    // Otherwise fallback to home
+    if (destination.path) {
+      const pathResolved = this.resolvePath(destination.path);
+      if (!pathResolved.isValid) {
+        return pathResolved;
+      }
+    }
+
     return {
       type: 'fallback',
       target: 'home',
@@ -129,7 +139,7 @@ export class DestinationResolver {
    * Resolve path-based destination
    * Risk D1: Invalid internal route → explicit
    * Risk D2: Deep link support
-   * Risk D3: External URL support
+   * Risk D3: External URL support (with validation)
    */
   private resolvePath(path: string): ResolvedDestination {
     // Deep link: casamaiz://...
@@ -152,6 +162,15 @@ export class DestinationResolver {
 
     // External URL: http(s)://
     if (path.startsWith('http://') || path.startsWith('https://')) {
+      // Validate URL format
+      if (!this.isValidUrl(path)) {
+        return {
+          type: 'external',
+          target: path,
+          isValid: false,
+          reason: `Malformed URL: ${path}`,
+        };
+      }
       return {
         type: 'external',
         target: path,
@@ -172,10 +191,27 @@ export class DestinationResolver {
     // Invalid internal route
     return {
       type: 'internal',
-      target: route,
+      target: 'home', // Fallback target
       isValid: false,
       reason: `Route not found: ${route}. Valid routes: ${this.routeRegistry.listRoutes().join(', ')}`,
     };
+  }
+
+  /**
+   * Validate URL format (basic check for spaces and obvious errors)
+   */
+  private isValidUrl(url: string): boolean {
+    // Reject URLs with spaces
+    if (url.includes(' ')) {
+      return false;
+    }
+    // Try to create a URL object (will throw if invalid)
+    try {
+      new URL(url);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /**

@@ -7,4 +7,8 @@ module.exports = {
   preset: '@react-native/jest-preset',
   restoreMocks: true,
   setupFilesAfterEnv: ['<rootDir>/test/setup.js'],
+  testPathIgnorePatterns: [
+    '/node_modules/',
+    '__tests__/fixtures/',
+  ],
 };

@@ -26,8 +26,8 @@ export interface ResolvedMedia {
   isValid: boolean;
   isExternal: boolean;
   altText: string;
-  size?: { width: number; height: number };
-  reason?: string;
+  size?: { width: number; height: number } | undefined;
+  reason?: string | undefined;
 }
 
 /**

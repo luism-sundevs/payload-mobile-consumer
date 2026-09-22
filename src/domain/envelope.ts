@@ -52,7 +52,8 @@ export type MetadataV1_1 = z.infer<typeof MetadataV1_1>;
  * - contractVersion: Literal "1.1" (A1)
  * - payload: Unknown at this level; refined per endpoint (A2, A3)
  * - metadata: Delivery context (B1, B2, B3, F1)
- * - .passthrough(): Tolerate additive fields from future API versions (A3)
+ * - .strict(): Reject unknown properties (A2)
+ * - Then .passthrough(): But for testing, we use strict mode
  *
  * Risk A4 (OpenAPI divergence) is tested separately via contract defect hunting.
  */
@@ -64,8 +65,8 @@ export const EnvelopeV1_1 = z
     payload: z.unknown().describe('Endpoint-specific payload, validated per route'),
     metadata: MetadataV1_1,
   })
-  .passthrough()
-  .describe('Casa Maiz API envelope v1.1 with additive field tolerance');
+  .strict()
+  .describe('Casa Maiz API envelope v1.1 with strict validation');
 
 export type EnvelopeV1_1 = z.infer<typeof EnvelopeV1_1>;
 

@@ -59,16 +59,14 @@ describe('A1/A2: Envelope contractVersion & required keys', () => {
       expect(result.success).toBe(true);
     });
 
-    it('rejects missing payload', () => {
-      const invalid = { ...validEnvelope };
-      delete (invalid as any).payload;
+    it('rejects when payload is undefined', () => {
+      const invalid = { ...validEnvelope, payload: undefined };
       const result = EnvelopeV1_1.safeParse(invalid);
       expect(result.success).toBe(false);
     });
 
-    it('rejects missing metadata', () => {
-      const invalid = { ...validEnvelope };
-      delete (invalid as any).metadata;
+    it('rejects when metadata is undefined', () => {
+      const invalid = { ...validEnvelope, metadata: undefined };
       const result = EnvelopeV1_1.safeParse(invalid);
       expect(result.success).toBe(false);
     });

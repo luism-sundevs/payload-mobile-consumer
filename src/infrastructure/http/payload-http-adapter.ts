@@ -29,10 +29,15 @@ export class PayloadHttpAdapter implements HttpClientPort {
       timeout?: number;
     }
   ): Promise<T> {
-    return this.request<T>('GET', url, {
-      headers: options?.headers,
-      timeout: options?.timeout,
-    });
+    const fetchOptions: {
+      body?: unknown;
+      headers?: Record<string, string>;
+      timeout?: number;
+    } = {
+      headers: options?.headers ?? undefined,
+      timeout: options?.timeout ?? undefined,
+    };
+    return this.request<T>('GET', url, fetchOptions);
   }
 
   async post<T>(
@@ -43,11 +48,16 @@ export class PayloadHttpAdapter implements HttpClientPort {
       timeout?: number;
     }
   ): Promise<T> {
-    return this.request<T>('POST', url, {
+    const fetchOptions: {
+      body?: unknown;
+      headers?: Record<string, string>;
+      timeout?: number;
+    } = {
       body,
-      headers: options?.headers,
-      timeout: options?.timeout,
-    });
+      headers: options?.headers ?? undefined,
+      timeout: options?.timeout ?? undefined,
+    };
+    return this.request<T>('POST', url, fetchOptions);
   }
 
   async request<T>(

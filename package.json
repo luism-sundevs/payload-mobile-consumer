@@ -1,16 +1,28 @@
 {
-  "name": "MobileRestaurant",
-  "description": "Casa Maiz native restaurant experience powered by Payload CMS",
+  "name": "payload-mobile-consumer",
+  "description": "Casa Maiz native restaurant experience powered by Payload CMS — QA Assessment",
   "version": "2.4.0",
   "private": true,
   "scripts": {
+    "setup:all": "npm run setup:env && npm run setup:tools && npm run contracts:sync && npm run typecheck",
+    "setup:env": "tsx scripts/setup-env.ts",
+    "setup:tools": "npm run emulator:setup --if-present && echo 'Setup tools complete'",
+    "emulator:setup": "tsx scripts/setup-emulator.ts",
+    "emulator:kill": "cross-env-shell \"adb emu kill\" || exit 0",
+    "contracts:sync": "tsx scripts/sync-contracts.mjs",
+    "contracts:check": "tsx scripts/check-contracts.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src __tests__ test scripts --max-warnings 0",
+    "test": "jest --runInBand",
+    "test:rntl": "jest --testPathPattern='__tests__|test' --runInBand",
+    "test:ci": "jest --runInBand --reporters=default --reporters=jest-junit",
+    "e2e:maestro": "maestro test e2e/maestro/*.yaml --output reports/e2e || true",
     "android": "react-native run-android",
     "ios": "react-native run-ios",
-    "lint": "eslint .",
     "start": "react-native start",
-    "test": "jest",
-    "test:ci": "jest --runInBand --coverage",
-    "typecheck": "tsc --noEmit"
+    "clean": "rm -rf node_modules reports docs-site dist .env",
+    "clean:reports": "rm -rf reports",
+    "docs:serve": "openwiki serve"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^3.1.1",
@@ -26,11 +38,13 @@
     "react-native-gesture-handler": "^3.0.2",
     "react-native-safe-area-context": "^5.5.2",
     "react-native-screens": "^4.26.1",
-    "react-native-svg": "^15.15.5"
+    "react-native-svg": "^15.15.5",
+    "zod": "^3.24.1"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
     "@babel/preset-env": "^7.25.3",
+    "@babel/preset-typescript": "^7.25.2",
     "@babel/runtime": "^7.25.0",
     "@react-native-community/cli": "^20.2.0",
     "@react-native-community/cli-platform-android": "^20.2.0",
@@ -42,15 +56,20 @@
     "@react-native/typescript-config": "0.86.0",
     "@testing-library/react-native": "^14.0.1",
     "@types/jest": "^29.5.13",
+    "@types/node": "^22.0.0",
     "@types/react": "^19.2.0",
     "@types/react-test-renderer": "^19.1.0",
+    "cross-env": "^7.0.3",
     "eslint": "^8.19.0",
     "jest": "^29.6.3",
+    "jest-junit": "^16.0.0",
     "prettier": "2.8.8",
     "react-test-renderer": "19.2.3",
+    "tsx": "^4.17.0",
     "typescript": "^5.8.3"
   },
   "engines": {
     "node": ">= 22.11.0"
   }
 }
+

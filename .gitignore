@@ -73,6 +73,34 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Environment variables (local only)
 .env
 .env.*
 !.env.example
+
+# Transient artifacts
+reports/
+docs-site/
+.next
+dist/
+build-artifacts/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Kiro AI environment (not committed)
+.kiro/
+
+# AI logs and specs (local reference only)
+SPEC.md
+Request.pdf
+ai-log-temp.md
+
+# OS
+Thumbs.db

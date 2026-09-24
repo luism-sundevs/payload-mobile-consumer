@@ -94,16 +94,34 @@ The app remains fully usable when analytics is disabled or unconfigured.
 ## Quality checks
 
 ```bash
-npm run typecheck
+npm run typecheck          # application TypeScript
+npm run typecheck:e2e      # end-to-end suite TypeScript
 npm run lint
-npm test -- --runInBand
-npm run test:ci
+npm test                   # every Jest suite
+npm run test:report        # adds JUnit XML at reports/junit.xml
+npm run test:ci            # JUnit XML + coverage, serial
 ```
 
 The baseline suite covers CMS contracts, cache behavior, alert frequency,
 rendered blocks, form requests, validation, accessibility, and external
-navigation. React Native Testing Library is available for additional
-component and integration tests.
+navigation.
+
+**Candidate submission.** Component, integration, accessibility and mobile
+end-to-end work added for the technical assessment is documented in
+[`QUALITY.md`](QUALITY.md): the risk model, the test architecture, the data
+strategy, the trade-offs, an inventory separating baseline from added and
+modified work, the second-platform strategy, and a plain statement of what
+currently runs and what does not.
+
+```bash
+npm run test:baseline      # the supplied tests only
+npm run test:candidate     # the added tests only
+npm run e2e:android        # mobile end-to-end, public CMS, read-only
+npm run e2e:android:stub   # mobile end-to-end, local stub CMS
+```
+
+The defect report lives in the companion API and web automation repository and
+is linked from `QUALITY.md`.
 
 ## Deep links
 

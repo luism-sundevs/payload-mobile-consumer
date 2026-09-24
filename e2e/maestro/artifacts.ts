@@ -6,7 +6,7 @@
  */
 
 import { execSync } from 'child_process';
-import { mkdirSync, existsSync, readdirSync, statSync, renameSync } from 'fs';
+import { mkdirSync, existsSync, readdirSync, statSync, renameSync, rmSync } from 'fs';
 import { join } from 'path';
 
 export interface ArtifactConfig {
@@ -80,7 +80,7 @@ export class ArtifactManager {
     try {
       // Logcat
       const logcatFile = join(logsDir, 'logcat.log');
-      execSync(`adb logcat -d > "${logcatFile}"`, { shell: true, stdio: 'ignore' });
+      execSync(`adb logcat -d > "${logcatFile}"`, { stdio: 'ignore' });
       files.push(logcatFile);
       console.log(`   📋 Logcat: logcat.log`);
 
@@ -88,7 +88,6 @@ export class ArtifactManager {
       try {
         const dmesgFile = join(logsDir, 'dmesg.log');
         execSync(`adb shell dmesg > "${dmesgFile}"`, {
-          shell: true,
           stdio: 'ignore',
         });
         files.push(dmesgFile);
@@ -102,7 +101,7 @@ export class ArtifactManager {
         const appLogFile = join(logsDir, 'app-crash.log');
         execSync(
           `adb shell logcat -b crash | head -100 > "${appLogFile}"`,
-          { shell: true, stdio: 'ignore' }
+          { stdio: 'ignore' }
         );
         if (existsSync(appLogFile) && statSync(appLogFile).size > 0) {
           files.push(appLogFile);
@@ -191,7 +190,7 @@ export class ArtifactManager {
         toDelete.forEach((f) => {
           console.log(`   Removing: ${f.name}`);
           try {
-            execSync(`rm -rf "${f.path}"`, { stdio: 'ignore' });
+            rmSync(f.path, { recursive: true, force: true });
           } catch {
             // Silently fail
           }

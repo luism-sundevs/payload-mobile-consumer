@@ -59,6 +59,7 @@ export const invalidUrls = {
   whitespace: '   ',
   notUrl: 'this is not a url',
   relativeDouble: '../../../../../../etc/passwd', // Path traversal attempt
+  // eslint-disable-next-line no-script-url
   javascript: 'javascript:alert("xss")',
   dataUri: 'data:text/html,<script>alert("xss")</script>',
   fileProtocol: 'file:///etc/passwd',

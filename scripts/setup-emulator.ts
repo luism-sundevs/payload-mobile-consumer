@@ -12,7 +12,7 @@
  * 0 = warning logged (platform is macOS/Linux, skipping Android setup)
  */
 
-import { execSync, spawnSync } from 'child_process';
+import { execSync, spawn } from 'child_process';
 import * as process from 'process';
 
 const AVD_NAME = 'assessment-avd';
@@ -57,7 +57,7 @@ function emulatorRunning(): boolean {
   }
 }
 
-function bootWaitComplete(timeout: number): boolean {
+async function bootWaitComplete(timeout: number): Promise<boolean> {
   const start = Date.now();
   while (Date.now() - start < timeout) {
     try {
@@ -71,13 +71,13 @@ function bootWaitComplete(timeout: number): boolean {
     } catch {
       // Not ready yet
     }
-    // Sleep 1s
-    execSync('sleep 1');
+    // Portable sleep 1s
+    await new Promise((resolve) => setTimeout(resolve, 1000));
   }
   return false;
 }
 
-function main() {
+async function main() {
   const platform = process.platform;
 
   // Skip on non-Windows platforms (iOS strategy documented elsewhere)
@@ -118,10 +118,11 @@ function main() {
   log(`Booting ${AVD_NAME}...`);
   try {
     // Start emulator in background
-    spawnSync(`emulator`, [`-avd`, AVD_NAME], { detached: true, stdio: 'ignore' });
+    const emulatorProc = spawn(`emulator`, [`-avd`, AVD_NAME], { detached: true, stdio: 'ignore' });
+    emulatorProc.unref();
 
     log(`Waiting for emulator to boot (max ${MAX_BOOT_WAIT / 1000}s)...`);
-    if (bootWaitComplete(MAX_BOOT_WAIT)) {
+    if (await bootWaitComplete(MAX_BOOT_WAIT)) {
       log('Emulator ready');
       process.exit(0);
     } else {

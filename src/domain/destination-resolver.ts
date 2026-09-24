@@ -207,8 +207,8 @@ export class DestinationResolver {
     }
     // Try to create a URL object (will throw if invalid)
     try {
-      new URL(url);
-      return true;
+      const parsed = new URL(url);
+      return Boolean(parsed.href);
     } catch {
       return false;
     }

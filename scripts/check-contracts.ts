@@ -16,7 +16,6 @@ import * as path from 'path';
 import { createHash } from 'crypto';
 
 const contractsDir = './contracts';
-const snapshotPath = path.join(contractsDir, 'openapi.snapshot.json');
 const versionPath = path.join(contractsDir, 'VERSION');
 const CMS_OPENAPI_URL = 'https://payload-cms-poc-seven.vercel.app/api/openapi.json';
 

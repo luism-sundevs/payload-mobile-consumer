@@ -20,12 +20,13 @@ function parseArgs(): { flows?: string[]; emulator?: string } {
   const result: { flows?: string[]; emulator?: string } = {};
 
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--flow' && args[i + 1]) {
-      result.flows = [args[i + 1]];
+    const nextArg = args[i + 1];
+    if (args[i] === '--flow' && nextArg) {
+      result.flows = [nextArg];
       i++;
     }
-    if (args[i] === '--emulator' && args[i + 1]) {
-      result.emulator = args[i + 1];
+    if (args[i] === '--emulator' && nextArg) {
+      result.emulator = nextArg;
       i++;
     }
   }

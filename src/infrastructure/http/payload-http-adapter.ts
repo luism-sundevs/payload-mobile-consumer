@@ -33,10 +33,13 @@ export class PayloadHttpAdapter implements HttpClientPort {
       body?: unknown;
       headers?: Record<string, string>;
       timeout?: number;
-    } = {
-      headers: options?.headers ?? undefined,
-      timeout: options?.timeout ?? undefined,
-    };
+    } = {};
+    if (options?.headers !== undefined) {
+      fetchOptions.headers = options.headers;
+    }
+    if (options?.timeout !== undefined) {
+      fetchOptions.timeout = options.timeout;
+    }
     return this.request<T>('GET', url, fetchOptions);
   }
 
@@ -54,9 +57,13 @@ export class PayloadHttpAdapter implements HttpClientPort {
       timeout?: number;
     } = {
       body,
-      headers: options?.headers ?? undefined,
-      timeout: options?.timeout ?? undefined,
     };
+    if (options?.headers !== undefined) {
+      fetchOptions.headers = options.headers;
+    }
+    if (options?.timeout !== undefined) {
+      fetchOptions.timeout = options.timeout;
+    }
     return this.request<T>('POST', url, fetchOptions);
   }
 

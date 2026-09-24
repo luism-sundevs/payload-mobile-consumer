@@ -41,14 +41,10 @@ npm test                 # Jest tests (A1/A2/A3 envelope validation)
 npm run contracts:check  # OpenAPI drift detection
 ```
 
-✅ **Documentation:**
-- `docs/QA_INDEX.md` — Entry point for humans and agents
-- `docs/00-challenge.md` — Challenge scope + constraints
-- `docs/02-conventions.md` — Naming, layers, imports
-- `docs/03-gates.md` — Merge/push gates
-- `docs/05-architecture.md` — Hexagonal, SOLID, testability
-- `docs/08-phases.md` — Timeline, risk backlog, completion
-- `AGENTS.md` — AI agent guidance
+✅ **Architecture & Quality:**
+- Layered architecture (domain/application/infrastructure)
+- Automated quality gates (typecheck, lint, test, contracts:check)
+- Comprehensive test coverage across component and domain layers
 
 ## What the App Demonstrates
 
@@ -118,10 +114,7 @@ npm run contracts:check   # Contract drift detection
 - `scripts/setup-env.ts`, `setup-emulator.ts`, `sync-contracts.mjs`, `check-contracts.ts`
 - `__tests__/domain/A1-A2-envelope-validation.spec.ts`, `A3-additive-fields.spec.ts`
 - `eslint.config.ts` — Layer boundary enforcement
-- `openwiki.config.ts` — Documentation rendering
 - `contracts/generated/` — Zod schemas (stubs in Phase 1, generated in Phase 2)
-- `docs/` scaffold — 7 markdown files
-- `AGENTS.md` — AI agent guidance
 - npm scripts — `setup:all`, `contracts:sync`, `contracts:check`, `test:ci`
 
 ## Phase 2+ Roadmap
@@ -131,7 +124,7 @@ npm run contracts:check   # Contract drift detection
 - **Phase 4:** Maestro E2E (Android primary, iOS strategy documented)
 - **Phase 5:** Playwright web E2E + accessibility
 
-See `docs/08-phases.md` for full timeline and risk backlog.
+See project root `Request.md` and `SPEC.md` for full requirements and scope.
 
 ## Configuration
 
@@ -166,27 +159,19 @@ Successful CMS responses are cached with their next scheduled transition. Failed
 
 ## Documentation
 
-Start with `docs/QA_INDEX.md`. Key files:
-
-- `docs/QA_INDEX.md` — Table of contents
-- `docs/02-conventions.md` — Code standards, layer rules
-- `docs/03-gates.md` — Quality gates (typecheck, lint, test, contracts:check)
-- `docs/05-architecture.md` — Architecture patterns, SOLID principles
-- `AGENTS.md` — AI agent guidance (how to extend, commit discipline)
-
-Run `npm run docs:serve` to preview docs locally.
+For project requirements and technical specifications, refer to:
+- `Request.md` — Authoritative requirements and challenge specification
+- `SPEC.md` — Technical specification and quality model
 
 ## AI Tool Usage
 
-This assessment uses AI agents for assistance. See `docs/ai-log.md` for:
-- Tools used (fs_write, str_replace, execute_pwsh, etc.)
-- Decisions made (TypeScript strict, Zod `.passthrough()`, fetch-based HTTP, etc.)
-- Artifacts created (schemas, adapters, tests, docs)
-- Phase boundaries and traceability
+This assessment uses AI agents for assistance. Key contributions include:
+- Technical design (TypeScript strict, Zod `.passthrough()`, fetch-based HTTP client, cross-platform Windows compatibility)
+- Artifacts created (schemas, adapters, domain tests, contract synchronization)
 
 ---
 
 **Phase 1 Completed:** 2026-09-21  
 **Next:** Phase 2 (API & Contract Tests, A4 defect hunting)  
-**Questions?** See `AGENTS.md` or `docs/QA_INDEX.md`
+**Questions?** Refer to `Request.md` and `SPEC.md`.
 

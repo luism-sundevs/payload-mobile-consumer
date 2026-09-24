@@ -8,7 +8,7 @@
  *   npx tsx e2e/maestro/setup-emulator.ts [--boot] [--install] [--cleanup]
  */
 
-import { execSync, spawnSync } from 'child_process';
+import { execSync, spawn, spawnSync } from 'child_process';
 import { mkdirSync, existsSync } from 'fs';
 import { join } from 'path';
 import { platform } from 'os';
@@ -62,16 +62,18 @@ class EmulatorSetup {
       // Spawn emulator process (non-blocking on Windows/Linux, background on macOS)
       if (platform() === 'darwin') {
         // macOS: use nohup to background
-        spawnSync('nohup', [emulatorPath, '-avd', this.avdName], {
-          detached: false,
-          stdio: 'ignore',
-        });
-      } else {
-        // Windows/Linux: spawn detached
-        spawnSync(emulatorPath, ['-avd', this.avdName], {
+        const proc = spawn('nohup', [emulatorPath, '-avd', this.avdName], {
           detached: true,
           stdio: 'ignore',
         });
+        proc.unref();
+      } else {
+        // Windows/Linux: spawn detached
+        const proc = spawn(emulatorPath, ['-avd', this.avdName], {
+          detached: true,
+          stdio: 'ignore',
+        });
+        proc.unref();
       }
 
       // Wait for emulator to boot
@@ -191,13 +193,13 @@ class EmulatorSetup {
     try {
       // Collect logcat
       const logcatFile = join(outputDir, 'logcat.log');
-      execSync(`adb logcat -d > "${logcatFile}"`, { shell: true });
+      execSync(`adb logcat -d > "${logcatFile}"`);
       console.log(`   ✅ Logcat saved: ${logcatFile}`);
 
       // Collect dmesg (kernel logs)
       const dmesgFile = join(outputDir, 'dmesg.log');
       try {
-        execSync(`adb shell dmesg > "${dmesgFile}"`, { shell: true });
+        execSync(`adb shell dmesg > "${dmesgFile}"`);
         console.log(`   ✅ Dmesg saved: ${dmesgFile}`);
       } catch {
         // dmesg may not be available
@@ -292,9 +294,10 @@ class EmulatorSetup {
 
     for (let i = 0; i < args.length; i++) {
       if (args[i] === '--boot') result.boot = true;
-      if (args[i] === '--install' && args[i + 1]) {
+      const nextArg = args[i + 1];
+      if (args[i] === '--install' && nextArg) {
         result.install = true;
-        result.apk = args[i + 1];
+        result.apk = nextArg;
         i++;
       }
       if (args[i] === '--cleanup') result.cleanup = true;

@@ -49,10 +49,9 @@ async function fetchOpenAPI() {
 }
 
 function normalizeOpenAPI(openapi) {
-  // Phase 2: Deep normalization (sort keys, flatten nullable, etc.)
-  // For now: preserve structure with consistent indentation
+  // Deep normalization (sort keys for deterministic checksum)
   log('Normalizing OpenAPI schema...');
-  return JSON.stringify(openapi, null, 2);
+  return JSON.stringify(openapi, Object.keys(openapi).sort(), 2);
 }
 
 function computeHash(data) {

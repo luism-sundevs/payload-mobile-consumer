@@ -19,16 +19,15 @@
     "e2e:maestro": "npx tsx e2e/maestro/index.ts",
     "e2e:maestro:flow": "npx tsx e2e/maestro/index.ts --flow",
     "e2e:maestro:verify": "npm run e2e:maestro && npm run e2e:maestro:report",
-    "e2e:maestro:report": "test -f reports/e2e/maestro/junit-results.xml && echo 'E2E tests passed' || exit 1",
+    "e2e:maestro:report": "node -e \"const fs = require('fs'); if (fs.existsSync('reports/e2e/maestro/junit-results.xml')) { console.log('E2E tests passed'); } else { process.exit(1); }\"",
     "emulator:boot": "npx tsx e2e/maestro/setup-emulator.ts --boot",
     "emulator:kill:e2e": "npx tsx e2e/maestro/setup-emulator.ts --cleanup",
     "emulator:info": "npx tsx e2e/maestro/setup-emulator.ts --info",
     "android": "react-native run-android",
     "ios": "react-native run-ios",
     "start": "react-native start",
-    "clean": "rm -rf node_modules reports docs-site dist .env",
-    "clean:reports": "rm -rf reports",
-    "docs:serve": "openwiki serve"
+    "clean": "node -e \"const fs = require('fs'); ['node_modules', 'reports', 'docs-site', 'dist', '.env'].forEach(p => fs.rmSync(p, { recursive: true, force: true }))\"",
+    "clean:reports": "node -e \"const fs = require('fs'); fs.rmSync('reports', { recursive: true, force: true })\""
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^3.1.1",

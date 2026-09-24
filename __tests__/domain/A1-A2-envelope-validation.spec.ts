@@ -9,7 +9,6 @@
  */
 
 import { EnvelopeV1_1 } from '../../src/domain/envelope';
-import { z } from 'zod';
 
 describe('A1/A2: Envelope contractVersion & required keys', () => {
   const validEnvelope = {

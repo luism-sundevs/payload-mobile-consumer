@@ -12,7 +12,7 @@ import {RichText} from './RichText';
 
 type NavigationProps = {onNavigate: (path: string) => void};
 
-const Action = ({href, label, onNavigate}: NavigationProps & {href?: string; label: string}) => (
+const Action = ({href, label, onNavigate}: NavigationProps & {href?: string | undefined; label: string}) => (
   <Pressable accessibilityRole="link" onPress={() => openContentLink(href, onNavigate)} style={styles.button}>
     <Text style={styles.buttonText}>{label}</Text>
   </Pressable>

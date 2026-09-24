@@ -5,7 +5,7 @@ import {absoluteMediaURL} from '../api/content';
 import {colors} from '../theme/tokens';
 import type {Media} from '../types/content';
 
-export const RemoteImage = ({media, height = 240}: {height?: number; media?: Media}) => {
+export const RemoteImage = ({media, height = 240}: {height?: number | undefined; media?: Media | null | undefined}) => {
   const uri = absoluteMediaURL(media?.url || undefined);
   const [failed, setFailed] = useState(false);
 

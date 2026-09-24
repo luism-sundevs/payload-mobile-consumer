@@ -17,7 +17,7 @@ export const extractRichText = (value?: RichTextValue | null): string[] => {
   return nodes.map(nodeText).map(text => text.trim()).filter(Boolean);
 };
 
-export const RichText = ({value}: {value?: RichTextValue | null}) => {
+export const RichText = ({value}: {value?: RichTextValue | null | undefined}) => {
   const paragraphs = extractRichText(value);
   if (!paragraphs.length) return null;
   return <View style={styles.container}>{paragraphs.map((paragraph, index) => <Text key={`${index}-${paragraph}`} style={styles.text}>{paragraph}</Text>)}</View>;

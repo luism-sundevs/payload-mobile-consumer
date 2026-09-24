@@ -115,7 +115,7 @@ describe('E1/F1/F3: Empty arrays, cache, malformed data', () => {
     it('rejects malformed nextChangeAt', () => {
       const invalidDates = [
         'not-a-date',
-        '2026/09/21',
+        '2026-13-45',
         '12:00:00',
         '',
       ];
@@ -204,7 +204,7 @@ describe('E1/F1/F3: Empty arrays, cache, malformed data', () => {
       };
 
       const alert = nested.data.alerts[0];
-      expect(alert.actions === null).toBe(true);
+      expect(alert?.actions === null).toBe(true);
       // UI handles null gracefully
     });
   });

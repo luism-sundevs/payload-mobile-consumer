@@ -21,7 +21,7 @@ adb devices
 
 # 3. Build and install app
 cd ../..
-npm run build:android  # or `eas build` for live APK
+npm run android  # or `react-native run-android`
 
 # 4. Run Maestro flows
 npx tsx e2e/maestro/index.ts
@@ -50,7 +50,7 @@ On macOS, the **same flows run identically** on iOS Simulator:
 open /Applications/Xcode.app/Contents/Developer/Applications/Simulator.app
 
 # 2. Build for simulator
-npm run build:ios:simulator
+npm run ios
 
 # 3. Run Maestro flows (Maestro auto-detects iOS)
 npx tsx e2e/maestro/index.ts --emulator "iPhone 14 Pro"
@@ -220,7 +220,7 @@ emulator -avd Pixel_4_API_33 -no-snapshot-load
 **App won't install:**
 ```bash
 adb uninstall com.casamaiz.consumer
-npm run build:android
+npm run android
 adb install build/app-debug.apk
 ```
 

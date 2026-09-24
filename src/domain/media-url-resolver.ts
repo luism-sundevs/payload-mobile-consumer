@@ -114,13 +114,13 @@ export class MediaURLResolver {
     if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
       // Validate URL format
       try {
-        new URL(trimmed);
+        const parsed = new URL(trimmed);
         return {
-          url: trimmed,
+          url: parsed.href,
           isValid: true,
           isExternal: true,
         };
-      } catch (err) {
+      } catch {
         return {
           url: this.placeholderUrl,
           isValid: false,

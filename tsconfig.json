@@ -4,5 +4,6 @@
     "types": ["jest"]
   },
   "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["**/node_modules", "**/Pods"]
+  "//": "CANDIDATE CHANGE: e2e/ is excluded here and type-checked by its own config (npm run typecheck:e2e). The end-to-end suite needs WebdriverIO, Mocha and Node globals that the application does not, and pulling those into the app's type environment would let a test-only global leak into production code unnoticed.",
+  "exclude": ["**/node_modules", "**/Pods", "e2e"]
 }

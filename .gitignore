@@ -76,3 +76,7 @@ yarn-error.log
 .env
 .env.*
 !.env.example
+
+# Candidate-added: machine-readable test reports and E2E artifacts
+reports/
+e2e/artifacts/

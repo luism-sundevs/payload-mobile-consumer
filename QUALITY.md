@@ -4,9 +4,21 @@ Everything in this document describes work added to the supplied repository for
 the Senior QA Engineer technical assessment. The application documentation stays
 in [`README.md`](README.md).
 
-The companion repository — public CMS API/contract tests and Playwright browser
-tests — is separate by design and holds the defect report. Nothing from the
-mobile application is duplicated there, and nothing from it is imported here.
+The companion repository — `casamaiz-automation`, holding the public CMS
+API/contract tests and the Playwright browser tests — is separate by design.
+The **defect report** lives there, at `DEFECT-REPORT.md`, with its evidence log
+at `docs/findings.md`. Nothing from the mobile application is duplicated there,
+and nothing from it is imported here: the two repositories install and run
+independently, and each states the CMS contract in its own terms so that one
+wrong assumption cannot satisfy both suites.
+
+Findings from that repository that bear directly on this one:
+
+| Finding | Why it matters here |
+| --- | --- |
+| The CMS resolves a caller with no `platform` to the **web** channel and answers `200`. | A client that loses its delivery context renders a layout `BlockRenderer` was not built for, silently. Asserted from this side in `PlatformContext.test.ts`. |
+| `/pages/menu` carries no `nextChangeAt`. | `isCachedEnvelopeValid` treats a missing boundary as permanently valid, so offline Menu content never expires. Asserted in `CacheBoundary.test.ts`. |
+| The CMS emits only absolute media URLs today. | The relative branch of `absoluteMediaURL` is live code production never exercises, so it is covered here instead. See `MediaResolution.test.tsx`. |
 
 ---
 

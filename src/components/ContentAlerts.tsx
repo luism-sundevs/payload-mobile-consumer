@@ -18,9 +18,9 @@ export type ContentAlertEvent = {
 };
 
 type Props = {
-  alerts?: ContentAlert[];
+  alerts?: ContentAlert[] | undefined;
   isFocused: boolean;
-  onEvent?: (event: ContentAlertEvent) => void;
+  onEvent?: (event: ContentAlertEvent) => void | undefined;
   onNavigate: (path: string) => void;
   pageLoaded: boolean;
   scrollPercent: number;

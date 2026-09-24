@@ -1,0 +1,912 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Casa Maiz Mobile API",
+    "version": "1.1",
+    "description": "Public Payload operations currently consumed by the mobile-restaurant React Native application."
+  },
+  "servers": [
+    {
+      "url": "https://payload-cms-poc-seven.vercel.app"
+    }
+  ],
+  "paths": {
+    "/api/content/v1/bootstrap": {
+      "get": {
+        "summary": "Bootstrap a client experience",
+        "description": "Returns the main navigation, home promotions, experience config, feature flags, operational controls, and active alerts in one cacheable request.",
+        "tags": [
+          "Mobile Content"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/mobilePlatform"
+          },
+          {
+            "$ref": "#/components/parameters/mobileMarket"
+          },
+          {
+            "$ref": "#/components/parameters/mobileAudience"
+          },
+          {
+            "$ref": "#/components/parameters/mobileAppVersion"
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ContentEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "required": [
+                            "alerts",
+                            "experience",
+                            "featureFlags",
+                            "navigation",
+                            "operationalControls",
+                            "promotions"
+                          ],
+                          "properties": {
+                            "alerts": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/PublicAlert"
+                              }
+                            },
+                            "experience": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "additionalProperties": true
+                            },
+                            "featureFlags": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "boolean"
+                              }
+                            },
+                            "navigation": {
+                              "$ref": "#/components/schemas/PublicNavigation"
+                            },
+                            "operationalControls": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "additionalProperties": true
+                            },
+                            "promotions": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/PublicPromotion"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "operationId": "getApiContentV1Bootstrap"
+      }
+    },
+    "/api/content/v1/pages/{slug}": {
+      "get": {
+        "summary": "Get a delivered page by slug",
+        "description": "Returns a published, audience-matched page. Blocks that do not support the requested platform, audience, or visibility window are removed. A valid previewSecret enables draft delivery.",
+        "tags": [
+          "Mobile Content"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/mobilePageSlug"
+          },
+          {
+            "$ref": "#/components/parameters/mobilePlatform"
+          },
+          {
+            "$ref": "#/components/parameters/mobileMarket"
+          },
+          {
+            "$ref": "#/components/parameters/mobileAudience"
+          },
+          {
+            "$ref": "#/components/parameters/mobileAppVersion"
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ContentEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PublicPage"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "operationId": "getApiContentV1PagesSlug"
+      }
+    },
+    "/api/content/v1/legal/{key}": {
+      "get": {
+        "summary": "Get legal content by key",
+        "description": "Returns published legal content matching the delivery audience.",
+        "tags": [
+          "Mobile Content"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/key"
+          },
+          {
+            "$ref": "#/components/parameters/mobilePlatform"
+          },
+          {
+            "$ref": "#/components/parameters/mobileMarket"
+          },
+          {
+            "$ref": "#/components/parameters/mobileAudience"
+          },
+          {
+            "$ref": "#/components/parameters/mobileAppVersion"
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ContentEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "operationId": "getApiContentV1LegalKey"
+      }
+    },
+    "/api/form-submissions": {
+      "post": {
+        "summary": "Submit a CMS form",
+        "description": "Creates a public Payload form submission from a formBlock rendered by mobile-restaurant.",
+        "operationId": "submitMobileForm",
+        "tags": [
+          "Mobile Forms"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MobileFormSubmissionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Form submission created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MobileFormSubmissionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/api/media/file/{filename}": {
+      "get": {
+        "summary": "Download an uploaded media file",
+        "description": "Streams a file from the media upload collection. Content-Type depends on the stored file.",
+        "tags": [
+          "Mobile Media"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Binary media content.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "operationId": "getApiMediaFileFilename"
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "ServerError": {
+        "description": "Unexpected server error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/APIError"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "The requested resource was not found.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/APIError"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The authenticated principal lacks permission.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/APIError"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Authentication is required.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/APIError"
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "Invalid path, query parameters, or request body.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/APIError"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "APIError": {
+        "type": "object",
+        "description": "Payload error response. Some custom endpoints use the shorter error property.",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "MobileFormSubmissionResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "doc": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "MobileFormSubmissionRequest": {
+        "type": "object",
+        "required": [
+          "form",
+          "submissionData"
+        ],
+        "properties": {
+          "form": {
+            "type": "string",
+            "description": "Payload form document ID received inside a formBlock."
+          },
+          "submissionData": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "field",
+                "value"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Form field name."
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ],
+                  "description": "Checkboxes use booleans; other mobile fields use strings."
+                }
+              }
+            }
+          }
+        },
+        "example": {
+          "form": "contact-form-id",
+          "submissionData": [
+            {
+              "field": "name",
+              "value": "Ana"
+            },
+            {
+              "field": "newsletter",
+              "value": true
+            }
+          ]
+        }
+      },
+      "ContentEnvelope": {
+        "type": "object",
+        "required": [
+          "contractVersion"
+        ],
+        "properties": {
+          "contractVersion": {
+            "type": "string",
+            "const": "1.1"
+          },
+          "data": {},
+          "nextChangeAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "preview": {
+            "type": "boolean"
+          },
+          "resolvedContext": {
+            "$ref": "#/components/schemas/DeliveryContext"
+          }
+        }
+      },
+      "DeliveryContext": {
+        "type": "object",
+        "required": [
+          "authenticationState",
+          "now",
+          "platform"
+        ],
+        "properties": {
+          "appVersion": {
+            "type": "string"
+          },
+          "authenticationState": {
+            "type": "string",
+            "enum": [
+              "authenticated",
+              "guest"
+            ]
+          },
+          "market": {
+            "type": "string"
+          },
+          "now": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "web",
+              "ios",
+              "android"
+            ]
+          },
+          "store": {
+            "type": "string"
+          }
+        },
+        "example": {
+          "appVersion": "2.4.0",
+          "authenticationState": "guest",
+          "market": "MX",
+          "now": "2026-07-23T12:00:00.000Z",
+          "platform": "web",
+          "store": "centro"
+        }
+      },
+      "PublicPage": {
+        "type": "object",
+        "required": [
+          "id",
+          "indexable",
+          "layout",
+          "slug",
+          "title",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "indexable": {
+            "type": "boolean"
+          },
+          "layout": {
+            "type": "array",
+            "description": "Audience-filtered block union. Every block includes blockType and contractVersion.",
+            "items": {
+              "type": "object",
+              "required": [
+                "blockType",
+                "contractVersion"
+              ],
+              "properties": {
+                "blockType": {
+                  "type": "string",
+                  "enum": [
+                    "restaurantHero",
+                    "carousel",
+                    "cardGrid",
+                    "restaurantCTA",
+                    "promoRail",
+                    "textBlock",
+                    "imageBlock",
+                    "cta",
+                    "content",
+                    "mediaBlock",
+                    "archive",
+                    "formBlock"
+                  ]
+                },
+                "contractVersion": {
+                  "type": "string",
+                  "const": "1.1"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "meta": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": true
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PublicPromotion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "eyebrow": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "placement": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "number"
+          },
+          "desktopImage": {},
+          "mobileImage": {},
+          "cta": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": true
+          },
+          "externalPromotion": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PublicNavigation": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "destination": {
+                  "$ref": "#/components/schemas/Destination"
+                },
+                "highlighted": {
+                  "type": "boolean"
+                },
+                "icon": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Destination": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "supportedPlatforms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "web",
+                "ios",
+                "android"
+              ]
+            }
+          }
+        }
+      },
+      "PublicAlert": {
+        "type": "object",
+        "required": [
+          "actions",
+          "dismissible",
+          "id",
+          "placement",
+          "priority",
+          "revision",
+          "title"
+        ],
+        "properties": {
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "href",
+                "label"
+              ],
+              "properties": {
+                "href": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "dismissible": {
+            "type": "boolean"
+          },
+          "eyebrow": {
+            "type": "string"
+          },
+          "frequency": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "image": {},
+          "message": {
+            "type": "string"
+          },
+          "pageSlugs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "placement": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "number"
+          },
+          "revision": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "title": {
+            "type": "string"
+          },
+          "trigger": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "parameters": {
+      "mobileAppVersion": {
+        "name": "appVersion",
+        "in": "query",
+        "required": true,
+        "description": "Installed application version returned by react-native-device-info.",
+        "schema": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$"
+        },
+        "example": "1.0.0"
+      },
+      "mobileAudience": {
+        "name": "audience",
+        "in": "query",
+        "required": true,
+        "description": "The current mobile application only requests guest content.",
+        "schema": {
+          "type": "string",
+          "const": "guest"
+        },
+        "example": "guest"
+      },
+      "mobileMarket": {
+        "name": "market",
+        "in": "query",
+        "required": true,
+        "description": "Market configured by mobile-restaurant.",
+        "schema": {
+          "type": "string",
+          "const": "MX"
+        },
+        "example": "MX"
+      },
+      "mobilePlatform": {
+        "name": "platform",
+        "in": "query",
+        "required": true,
+        "description": "React Native operating system selected from Platform.OS.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "ios",
+            "android"
+          ]
+        },
+        "example": "ios"
+      },
+      "key": {
+        "name": "key",
+        "in": "path",
+        "required": true,
+        "description": "Stable content key.",
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "mobilePageSlug": {
+        "name": "slug",
+        "in": "path",
+        "required": true,
+        "description": "CMS page currently registered in the React Native navigator.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "home",
+            "menu"
+          ]
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Mobile Content",
+      "description": "React Native content delivery contract version 1.1."
+    },
+    {
+      "name": "Mobile Forms",
+      "description": "Public CMS form submission used by formBlock."
+    },
+    {
+      "name": "Mobile Media",
+      "description": "Binary images and videos referenced by CMS content."
+    }
+  ]
+}

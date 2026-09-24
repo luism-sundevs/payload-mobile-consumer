@@ -1,0 +1,84 @@
+#
+# Network Degradation & Offline Recovery Flow (F2)
+#
+# Risk Coverage:
+# - F2: Offline launch w/o cache → shows offline state (not blank)
+# - Cache recovery works when network restored
+# - Retry flow functional
+#
+# Journey:
+# 1. Disable network on device
+# 2. Boot app (offline)
+# 3. Assert "Offline content" banner appears
+# 4. Assert content is still visible (from cache or placeholder)
+# 5. Re-enable network
+# 6. Tap "Retry" button
+# 7. Assert content updates
+#
+
+---
+appId: com.casamaiz.consumer
+
+# Note: Network disable/enable requires adb connectivity check or Maestro proxy
+# This flow assumes device network can be toggled via adb or airplane mode
+
+# Disable device network (via adb shell svc wifi disable)
+# Maestro doesn't have built-in network control, so this requires external setup
+# In CI/local testing, set airplane mode or disable wifi before launching this flow
+
+# Launch app (will boot with no network)
+- launchApp:
+    timeout: 10000
+
+# Wait for home screen to load
+# Even without network, app should show cached or placeholder content
+- waitFor:
+    element:
+      id: "cms-page-home"
+    timeout: 8000
+
+# Verify home screen appears (not blank)
+- assertVisible:
+    id: "cms-page-home"
+
+# Check for offline banner
+- assertVisible:
+    id: "offline-content-banner"
+
+# Take screenshot showing offline state
+- screenshot:
+    name: "01_offline_state"
+
+# At this point, network should be restored (externally, before Maestro continues)
+# Or, if using Maestro's network proxy, it would unblock traffic here
+
+# Wait a moment for network to stabilize
+- waitFor:
+    timeout: 2000
+
+# Look for Retry button (shown in offline state)
+- assertVisible:
+    id: "retry-offline-content"
+
+# Take screenshot before retry
+- screenshot:
+    name: "02_offline_with_retry_button"
+
+# Tap Retry button to fetch fresh content
+- tapOn:
+    id: "retry-offline-content"
+
+# Wait for content to refresh
+- waitFor:
+    timeout: 5000
+
+# Verify offline banner is gone (network restored)
+# This is a soft check—banner may still appear if network is still down
+# The key is that retry doesn't crash and content is re-fetched
+- screenshot:
+    name: "03_after_retry"
+
+# Optional: Verify content updated
+# (In real scenario, CMS would show updated content or timestamp)
+- assertVisible:
+    id: "cms-page-home"

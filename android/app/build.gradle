@@ -80,7 +80,7 @@ android {
 
     namespace "com.mobilerestaurant"
     defaultConfig {
-        applicationId "com.mobilerestaurant"
+        applicationId "com.casamaiz.consumer"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
@@ -104,6 +104,14 @@ android {
             signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+        }
+    }
+
+    if (org.gradle.internal.os.OperatingSystem.current().isWindows()) {
+        externalNativeBuild {
+            cmake {
+                buildStagingDirectory = file("C:/tmp/cxx")
+            }
         }
     }
 }

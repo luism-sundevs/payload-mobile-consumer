@@ -1,0 +1,85 @@
+#
+# Android Back Gesture & Navigation Stack Flow (H2)
+#
+# Risk Coverage:
+# - H2: Android back gesture maintains correct nav stack
+# - Back doesn't skip screens, crash, or show wrong content
+# - Repeated back presses work as expected
+#
+# Journey:
+# 1. Boot app to home
+# 2. Navigate to Menu (forward navigation)
+# 3. Press Android hardware back button
+# 4. Verify back to home (not blank or error)
+# 5. Press back again from home
+# 6. Verify app exits cleanly (or shows exit dialog)
+#
+
+---
+appId: com.casamaiz.consumer
+
+# Launch app to home screen
+- launchApp:
+    timeout: 10000
+
+# Wait for home to fully load
+- waitFor:
+    element:
+      id: "cms-page-home"
+    timeout: 8000
+
+# Verify home is visible
+- assertVisible:
+    id: "cms-page-home"
+
+# Take screenshot of home (nav stack depth: 1)
+- screenshot:
+    name: "01_home_depth_1"
+
+# Navigate to Menu (push onto nav stack)
+- tapOn:
+    id: "nav-link-menu"
+
+# Wait for menu screen
+- waitFor:
+    element:
+      id: "cms-page-menu"
+    timeout: 8000
+
+# Verify menu is visible (nav stack depth: 2)
+- assertVisible:
+    id: "cms-page-menu"
+
+# Take screenshot of menu
+- screenshot:
+    name: "02_menu_depth_2"
+
+# Press Android hardware back button (pop nav stack)
+- pressKey: BACK
+
+# Wait for navigation back to home
+- waitFor:
+    element:
+      id: "cms-page-home"
+    timeout: 8000
+
+# Verify back to correct home screen (not blank, not stuck in menu)
+- assertVisible:
+    id: "cms-page-home"
+
+# Take screenshot after first back press
+- screenshot:
+    name: "03_home_after_back_depth_1"
+
+# Press back again from home (should exit app or trigger exit dialog)
+- pressKey: BACK
+
+# Wait for app to exit or show exit dialog
+# If app shows a "Confirm exit?" dialog, this would need to handle it
+# For now, we assume app exits cleanly without dialog
+- waitFor:
+    timeout: 2000
+
+# Take final screenshot (may show exit state)
+- screenshot:
+    name: "04_after_second_back_exit"

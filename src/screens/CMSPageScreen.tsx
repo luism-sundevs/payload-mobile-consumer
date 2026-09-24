@@ -95,7 +95,7 @@ export const CMSPageScreen = ({slug}: {slug: string}) => {
     <View style={styles.container} testID={`cms-page-${slug}`}>
       {stale ? <Text accessibilityRole="alert" style={styles.offline} testID="offline-content-banner">Offline content</Text> : null}
       <ContentAlerts
-        alerts={bootstrap?.alerts}
+        alerts={bootstrap?.alerts ?? undefined}
         isFocused={isFocused}
         onEvent={onAlertEvent}
         onNavigate={onNavigate}

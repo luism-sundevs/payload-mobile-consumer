@@ -9,6 +9,17 @@ import {SharedArchiveBlock, SharedContentBlock, SharedCTABlock, SharedFormBlock,
 import type {BlockOf, ContentBlock} from '../types/content';
 
 export const BlockRenderer = ({block, onNavigate}: {block: ContentBlock; onNavigate: (path: string) => void}) => {
+  // A layout entry that is not an object crashes the switch below, and because
+  // the renderer is mapped over the whole layout one bad entry takes down the
+  // entire screen - including the blocks that arrived intact. Absent content is
+  // an acceptable outcome; a blank screen is not. Defensive by intent: no such
+  // payload has been observed in production, but nothing in the contract rules
+  // it out either, since `layout` is typed only as an array.
+  if (!block || typeof block !== 'object') {
+    if (__DEV__) console.warn('Received a CMS layout entry that is not a block.');
+    return null;
+  }
+
   switch (block.blockType) {
     case 'restaurantHero': return <HeroBlock block={block as BlockOf<'restaurantHero'>} onNavigate={onNavigate} />;
     case 'cardGrid': return <CardGridBlock block={block as BlockOf<'cardGrid'>} />;

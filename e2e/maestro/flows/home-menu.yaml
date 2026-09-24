@@ -6,69 +6,37 @@
 # - D2: Deep link navigation works
 # - Navigation state preserved across screens
 #
-# Journey:
-# 1. Boot app (auto-launches to home)
-# 2. Wait for home screen content
-# 3. Tap Menu link (CMS-controlled)
-# 4. Assert Menu screen appears
-# 5. Tap back to return to home
-#
 
----
 appId: com.casamaiz.consumer
+---
 
-# Wait for app to fully launch
-- launchApp:
-    timeout: 10000
+# 1. Launch app
+- launchApp
 
-# Wait for home screen to be ready
-- waitFor:
-    element:
-      id: "cms-page-home"
-    timeout: 8000
-
-# Verify home screen is visible with content
+# 2. Wait and assert home screen is visible
 - assertVisible:
     id: "cms-page-home"
 
-# Take screenshot of home screen
-- screenshot:
-    name: "01_home_screen"
+# 3. Capture home screen
+- takeScreenshot: "01_home_screen"
 
-# Tap on Menu navigation link
-# This is a CMS-controlled link (via ContentAlerts or BlockRenderer)
+# 4. Tap Menu link (CMS-driven navigation)
 - tapOn:
-    id: "nav-link-menu"
+    id: "tab-menu"
 
-# Wait for menu screen to appear
-- waitFor:
-    element:
-      id: "cms-page-menu"
-    timeout: 8000
-
-# Verify menu screen content
+# 5. Assert Menu screen appears
 - assertVisible:
     id: "cms-page-menu"
 
-# Take screenshot of menu screen
-- screenshot:
-    name: "02_menu_screen"
+# 6. Capture menu screen
+- takeScreenshot: "02_menu_screen"
 
-# Tap back button (or press Android back)
-# On Android: hardware back button
-# On iOS: soft back button
-- pressKey: BACK
+# 7. Press Back button
+- back
 
-# Wait for navigation back to home
-- waitFor:
-    element:
-      id: "cms-page-home"
-    timeout: 5000
-
-# Verify back to home screen
+# 8. Assert return to Home screen
 - assertVisible:
     id: "cms-page-home"
 
-# Take screenshot of returned home screen
-- screenshot:
-    name: "03_back_to_home"
+# 9. Capture final home screen
+- takeScreenshot: "03_back_to_home"

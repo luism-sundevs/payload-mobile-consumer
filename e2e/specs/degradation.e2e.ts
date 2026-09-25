@@ -53,18 +53,18 @@ describe('failure and degradation', () => {
 
     // Failing safely means saying so. A blank screen would technically not
     // crash and would still be a broken application.
-    await expectVisible(states.error, 'Content was unavailable and the application showed no error state');
-    await expectVisible(states.retry, 'The error state offers no way to recover');
+    await expectVisible(states.error(), 'Content was unavailable and the application showed no error state');
+    await expectVisible(states.retry(), 'The error state offers no way to recover');
   });
 
   it('recovers through the retry control once content returns', async () => {
     await clearAppData();
     stubCMS.setMode({kind: 'unavailable', status: 503});
     await relaunchApp();
-    await expectVisible(states.retry, 'No retry control was presented');
+    await expectVisible(states.retry(), 'No retry control was presented');
 
     stubCMS.setMode({kind: 'healthy'});
-    await (await $(states.retry)).click();
+    await (await $(states.retry())).click();
 
     const outcome = await waitForScreenSettled(screens.cmsPage('home'));
     expect(outcome).toBe('content');
@@ -84,7 +84,7 @@ describe('failure and degradation', () => {
 
     const outcome = await waitForScreenSettled(screens.cmsPage('home'));
     expect(outcome).toBe('error');
-    await expectVisible(states.retry, 'An unsupported contract left the user with no way forward');
+    await expectVisible(states.retry(), 'An unsupported contract left the user with no way forward');
   });
 
   it('serves cached content with an offline banner when the device loses network', async () => {
@@ -105,7 +105,7 @@ describe('failure and degradation', () => {
     // The banner is the honest part: the user is looking at content that may
     // be out of date and has a right to know.
     await expectVisible(
-      states.offlineBanner,
+      states.offlineBanner(),
       'Cached content was served offline without telling the user it might be stale',
     );
   });
@@ -118,11 +118,11 @@ describe('failure and degradation', () => {
 
     const outcome = await waitForScreenSettled(screens.cmsPage('home'));
     expect(outcome).toBe('error');
-    await expectVisible(states.retry, 'A first offline launch left the user with no way to retry');
+    await expectVisible(states.retry(), 'A first offline launch left the user with no way to retry');
 
     // And it must recover once the network returns, without a reinstall.
     await setConnectivity(true);
-    await (await $(states.retry)).click();
+    await (await $(states.retry())).click();
     expect(await waitForScreenSettled(screens.cmsPage('home'))).toBe('content');
   });
 
@@ -139,6 +139,6 @@ describe('failure and degradation', () => {
 
     const outcome = await waitForScreenSettled(screens.cmsPage('home'), 40_000);
     expect(outcome).toBe('error');
-    await expectVisible(states.retry, 'A timed-out request left the user with no way to recover');
+    await expectVisible(states.retry(), 'A timed-out request left the user with no way to recover');
   });
 });

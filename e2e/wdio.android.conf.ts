@@ -69,6 +69,15 @@ export const config: WebdriverIO.Config = {
       'appium:app': APK,
       'appium:appPackage': 'com.mobilerestaurant',
       'appium:autoGrantPermissions': true,
+      // Isolated root cause: a plain `adb shell am start` on this device loads
+      // content correctly on the very first cold launch, every time. The same
+      // launch driven by Appium's default session choreography (reinstall +
+      // permission-grant dance before every session) intermittently fails its
+      // first network request. noReset skips that choreography for an already
+      // -installed app, matching the path that is known to work. Journeys that
+      // need genuinely fresh app state still get it explicitly via
+      // `clearAppData()` inside the test, which is unaffected by this setting.
+      'appium:noReset': true,
       'appium:newCommandTimeout': 180,
       'appium:avdLaunchTimeout': 300_000,
       'appium:uiautomator2ServerLaunchTimeout': 120_000,

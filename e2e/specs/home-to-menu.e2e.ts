@@ -36,7 +36,7 @@ describe('CMS-driven navigation from Home to Menu', () => {
   it('dismisses the CMS notice without losing the page underneath', async () => {
     // The notice is published content, so it may or may not be there. Its
     // absence is not a failure; its refusal to close is.
-    const notice = await $(alerts.topBar);
+    const notice = await $(alerts.topBar());
     const present = await notice.isDisplayed().catch(() => false);
 
     if (!present) {
@@ -44,14 +44,14 @@ describe('CMS-driven navigation from Home to Menu', () => {
       return;
     }
 
-    const dismiss = await $(alerts.dismissTopBar);
+    const dismiss = await $(alerts.dismissTopBar());
     if (!(await dismiss.isDisplayed().catch(() => false))) {
       console.log('[e2e] the published notice is not dismissible by design');
       return;
     }
 
     await dismiss.click();
-    await expectGone(alerts.topBar, 'The notice stayed on screen after being dismissed');
+    await expectGone(alerts.topBar(), 'The notice stayed on screen after being dismissed');
 
     // Dismissing a notice must not take the page with it.
     await expectVisible(screens.cmsPage('home'), 'Home disappeared when the notice was dismissed');
@@ -59,7 +59,7 @@ describe('CMS-driven navigation from Home to Menu', () => {
 
   it('reaches Menu through the CMS-labelled tab and renders its own content', async () => {
     const menuTab = await expectVisible(
-      tabs.menu,
+      tabs.menu(),
       'The Menu tab is built from the CMS navigation, so its absence means navigation was not delivered',
     );
 
@@ -82,12 +82,12 @@ describe('CMS-driven navigation from Home to Menu', () => {
   it('returns to Home with its content intact', async () => {
     // Coming back must not re-trigger a full load with a spinner over content
     // that is already cached, and must not land on an error.
-    await (await $(tabs.home)).click();
+    await (await $(tabs.home())).click();
 
     const outcome = await waitForScreenSettled(screens.cmsPage('home'));
     expect(outcome).toBe('content');
 
-    const error = await $(states.error);
+    const error = await $(states.error());
     expect(await error.isDisplayed().catch(() => false)).toBe(false);
   });
 });

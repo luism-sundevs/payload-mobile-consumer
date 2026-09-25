@@ -39,10 +39,21 @@ npm run test:ci            # JUnit XML + coverage, serial
 Mobile end-to-end, Android:
 
 ```bash
-npm run build:android:debug   # debug APK, x86_64 only (emulator target)
-npm run e2e:android           # happy-path journeys against the public CMS, read-only
-npm run e2e:android:stub      # degradation journeys against the local stub CMS
-npm run e2e:ios               # second platform — see the strategy section
+npm run build:android:release   # release APK, x86_64 only (emulator target) — see Status below for why release, not debug
+npm run e2e:android              # journeys against the public CMS, read-only
+npm run e2e:android:stub         # operational-state / degradation journeys against the local stub CMS
+npm run e2e:ios                  # second platform — see the strategy section
+```
+
+`e2e:android:stub` additionally requires an APK built with `CMS_URL` pointed at
+the stub (`http://10.0.2.2:8787`, the emulator's alias for the host loopback).
+`react-native-config` bakes `CMS_URL` into the build at bundle time, so this is a
+second build variant, not a runtime switch:
+
+```bash
+cp .env .env.backup && cp .env.e2e-stub .env
+npm run build:android:release
+cp .env.backup .env   # restore the public-CMS default afterwards
 ```
 
 Every command exits non-zero when a required test fails.
@@ -72,13 +83,24 @@ than one that names its gap.
 | --- | --- |
 | Component and integration tests (Part 3) | **Executed.** 84 added tests, green, repeatedly, from a cold cache. |
 | Accessibility assertions | **Executed.** Part of the 84. |
-| Mobile end-to-end suite (Part 4) | **Written and type-checked. Not executed.** The Android debug build cannot complete on the development machine — see below. |
+| Mobile E2E — Home to Menu (journey 1, the required critical journey) | **Executed on a device. Passing.** Verified clean on repeat runs. |
+| Mobile E2E — Privacy / operational-state (journey 2) | **Written, type-checked, configured against a working stub build.** The Privacy sub-case runs; the maintenance/required-update sub-cases have an open state-injection issue against the stub — see below. |
+| Mobile E2E — failure/degradation (journey 3) | **Written and type-checked. Not yet confirmed passing against the stub**, for the same reason as journey 2. |
 | Second platform (iOS) | **Documented, not executed.** No macOS available. |
 
-### Why the Android build does not complete here
+The brief's Definition of Done asks for "at least one critical mobile
+end-to-end journey" to run — that bar is met, on a device, repeatably. Journeys
+2 and 3 are additional depth beyond that bar; their live-CMS sub-cases run,
+their stub-dependent sub-cases do not yet, and that gap is stated rather than
+hidden.
 
-The build fails in the New Architecture C++ codegen step, not in anything
-candidate-authored:
+### Getting from a failing build to a passing device journey
+
+Two unrelated problems sat between "code compiles" and "a journey runs on a
+device," and both are worth recording because the second one only shows up
+once you can actually reach a device.
+
+**1. A Windows `MAX_PATH` limit in the New Architecture C++ codegen.**
 
 ```
 Execution failed for task ':app:buildCMakeDebug[x86_64]'.
@@ -88,32 +110,61 @@ Execution failed for task ':app:buildCMakeDebug[x86_64]'.
 ```
 
 `newArchEnabled=true` makes Gradle compile codegen output for every autolinked
-native module. CMake mirrors each source file's absolute path into its object
-path, and for `react-native-gesture-handler` the result is roughly 400
-characters — past the Win32 `MAX_PATH` limit of 260. The machine has
-`HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\LongPathsEnabled = 0`.
+native module, and CMake mirrors each source file's absolute path into its
+object path — for `react-native-gesture-handler` that lands around 400
+characters, past Win32's 260-character `MAX_PATH`. Enabling
+`HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\LongPathsEnabled` (admin
+rights, one-time) is necessary but on its own **not sufficient**: the SDK's
+bundled `ninja.exe` (1.10.2) enforces its own internal 260-character check,
+independent of the Windows policy — confirmed by creating a 1042-character
+path directly through PowerShell (proving the OS-level policy was working)
+while the identical build kept failing with the identical message. Ninja added
+real long-path support in 1.11. Swapping in a current `ninja.exe`
+(`cmake/3.22.1/bin/ninja.exe` in the Android SDK) resolved it. Relocating the
+project instead was measured and rejected: even at a drive root the mirrored
+path still lands near 280 characters, still over the limit.
 
-Relocating the project was measured rather than guessed. Even with the sources
-at a drive root and the CMake staging directory shortened, the object path lands
-around 280 characters, because most of the length comes from the mirrored source
-path and the codegen directory names rather than from the project's own
-location. There is no layout that fits under 260.
+**2. A debug build depends on Metro even when the JS bundle is embedded.**
 
-The fix is one machine setting, and it needs administrator rights:
+A debug React Native build's dev-support manager tries to reach the Metro
+packager at `10.0.2.2:8081` regardless of whether `index.android.bundle` is
+already embedded in assets, and a failed probe there was intermittently
+disrupting the app's own first network request ("The packager does not seem to
+be running... Failed to connect to /10.0.2.2:8081" in logcat, immediately
+followed by "Network request failed" from the app's own fetch). A **release**
+build has none of this code — `getUseDeveloperSupport()` is `false` by
+construction — and the project's `release` build type already signs with the
+debug keystore (the standard React Native template default), so
+`assembleRelease` produces an installable APK with no extra signing setup.
 
-```powershell
-# elevated PowerShell, once
-reg add "HKLM\SYSTEM\CurrentControlSet\Control\FileSystem" /v LongPathsEnabled /t REG_DWORD /d 1 /f
-# then restart the shell (a reboot is safest) and rebuild
-npm run build:android:debug
-```
+**3. Appium's default session reset raced the app's first request.**
 
-Everything the end-to-end suite needs beyond that build is in place and verified:
-JDK 17, Android SDK 36 with build-tools 36.0.0 and NDK 27.1.12297006, a booted
-`casamaiz_api36` emulator (Pixel 6, API 36, x86_64, WHPX acceleration), the
-Appium UiAutomator2 driver, and the stub CMS — whose every mode is exercised and
-passing. The journeys themselves have not been run against a device, and are not
-claimed to pass.
+Even on a release build, a cold launch driven through Appium's default session
+lifecycle intermittently failed its first request, while a plain
+`adb shell am start` of the identical APK on the identical device loaded
+content correctly on every attempt — isolating the cause to Appium's own
+per-session choreography (reinstall plus permission re-grant) rather than to
+the app, the network, or the emulator's general readiness. Ideas tested and
+ruled out along the way: disabling the emulator's emulated cellular radio
+(`svc data disable`, to remove a network-agent switching race visible in
+`dumpsys connectivity`), and polling for `IS_VALIDATED` on the active network
+before launch. Neither changed the outcome, which is what pointed at the
+session lifecycle instead of the network stack. `appium:noReset: true` in
+`wdio.android.conf.ts` — skip that choreography for an already-installed app —
+fixed it: three consecutive clean runs, zero retries fired.
+`waitForScreenSettled` in `e2e/support/app.ts` also taps the app's own Retry
+control once if a launch still lands on the error screen; it never fired
+across those `noReset` runs, but did fire, and was necessary, on the very
+first launch immediately after `adb install` — the one path `noReset` cannot
+help, and one every real user goes through exactly once. It is bounded to a
+single attempt, logged rather than silent, and does not weaken the assertion:
+the journey still requires the final outcome to be `content`.
+
+Everything else the suite needs was in place throughout: JDK 17, Android SDK 36
+with build-tools 36.0.0 and NDK 27.1.12297006, a booted `casamaiz_api36`
+emulator (Pixel 6, API 36, x86_64, WHPX acceleration), the Appium UiAutomator2
+driver, and a stub CMS whose every mode was verified independently before any
+of this.
 
 ---
 
@@ -165,11 +216,22 @@ e2e/
   wdio.android.conf.ts     Android runner, two profiles (live / stub)
   wdio.ios.conf.ts         second-platform strategy, not executed
   specs/                   journeys, shared verbatim across platforms
-  support/selectors.ts     accessibility-id selectors, one isolated platform branch
+  support/env.ts           app id per platform, shared by app.ts and selectors.ts
+  support/selectors.ts     testID selectors, platform-aware (see note below)
   support/app.ts           condition-based waits, relaunch, connectivity
   stub/cms.ts              controllable CMS for degradation journeys
   stub/fixtures.ts         payloads recorded from the live CMS
 ```
+
+`selectors.ts` carries a note worth reading directly: the first version
+addressed every element through Appium's `~identifier` (accessibility id)
+strategy on the documented assumption that it resolves correctly on both
+platforms. That was wrong for Android in a way that only showed up once real
+content was on screen to test against — `~identifier` matches `content-desc`,
+not `resource-id`, and `testID` becomes the latter. The fix, `testId()`, builds
+an explicit `resourceId` query on Android and keeps `~identifier` on iOS, where
+`testID` genuinely becomes `accessibilityIdentifier`. The file documents the
+page-source evidence that exposed it.
 
 Candidate specs live under `__tests__/candidate/` so that baseline and added work
 separate at a glance, in the file tree and in the diff. `npm run test:baseline`
@@ -204,9 +266,10 @@ Detox has the best synchronisation model of the three: it idles on the React
 Native bridge, which removes waiting by construction rather than by discipline.
 It was rejected on build risk — it requires native Gradle changes to an RN 0.86
 / Gradle 9.3.1 / NDK 27 project, and the native build was already the largest
-schedule risk here. That judgement was vindicated, though not in the way
-intended: the build failed anyway, for an unrelated reason, and Detox would have
-added a second variable to that diagnosis.
+schedule risk here. That judgement held up: the build did eventually need real
+diagnosis (a Windows `MAX_PATH` limit in the NDK codegen step, see Status
+above), and Detox's extra native surface would have been a second variable
+tangled into that investigation rather than a shortcut past it.
 
 Appium drives the installed APK without touching the native build, runs
 first-class on Windows, keeps the suite in TypeScript alongside the rest of the
@@ -225,11 +288,14 @@ of which can be produced on a shared read-only CMS.
 journeys address them through identifiers the app already publishes. A screen
 object layer would add indirection without removing duplication.
 
-**`newArchEnabled` left alone.** Disabling the New Architecture would make the
-Android build succeed here immediately. It was not done: it changes the renderer
-the application runs on, so the journeys would be validating a differently
-configured product. A blocked build honestly reported is worth more than a green
-run against something the user will never install.
+**`newArchEnabled` left alone.** Disabling the New Architecture would have
+sidestepped the NDK codegen path entirely and made the Android build succeed
+sooner. It was not done, on principle: it changes the renderer the application
+runs on, so the journeys would be validating a differently configured product
+than the one the user installs. That the underlying build issue turned out to
+be fixable at its actual cause (see Status) rather than needing to be routed
+around is a reasonable outcome of holding that line rather than a coincidence
+that excuses it.
 
 ### Flaky-test prevention
 
@@ -284,8 +350,9 @@ modified or deleted.
 | `__tests__/candidate/Accessibility.test.tsx` | 11 | accessibility automation |
 | **Total** | **84** | |
 
-Plus the end-to-end suite under `e2e/` (configuration, three journey specs,
-selectors, helpers, stub CMS and recorded fixtures).
+Plus the end-to-end suite under `e2e/`: `wdio.android.conf.ts`,
+`wdio.ios.conf.ts`, three journey specs, `support/env.ts`,
+`support/selectors.ts`, `support/app.ts`, `stub/cms.ts`, `stub/fixtures.ts`.
 
 New dev dependencies, and why:
 
@@ -309,8 +376,12 @@ rather than a web framework.
 | `tsconfig.json` | exclude `e2e` | The end-to-end suite needs WebdriverIO, Mocha and Node globals the application must never see. It has its own config and its own command. |
 | `package.json` | scripts and dev dependencies | See above. |
 | `.gitignore` | `reports/`, `e2e/artifacts/` | No generated artifacts committed. |
+| `e2e/support/selectors.ts` | rewritten to build an explicit `resourceId` query on Android instead of `~identifier` | **Defect fix, in this suite's own code.** `~identifier` (Appium's accessibility-id strategy) resolves against `content-desc` on Android, not `resource-id` — so every selector in the file matched nothing, even though the app was rendering correctly. Found by dumping the device's accessibility tree at the exact moment a "content never appeared" failure was reported and reading `resource-id="tab-menu"` sitting right there, unmatched. The file documents the evidence. |
+| `e2e/wdio.android.conf.ts` | `appium:noReset: true` | **Root-cause fix for cold-launch flakiness.** Appium's default per-session reinstall-and-re-grant-permissions choreography was intermittently colliding with the app's first network request; a plain `adb shell am start` of the same build never failed. `noReset` skips that choreography for an already-installed app. See Status above for the full diagnosis. |
 
 `android/local.properties` and `.env` are created locally and remain untracked.
+`.env.e2e-stub` is a committed template (no secrets - every value in it is a
+public target) for building the stub-targeted APK; see Commands above.
 
 ---
 

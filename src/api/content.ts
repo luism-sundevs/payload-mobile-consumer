@@ -32,7 +32,10 @@ const request = async <T>(path: string): Promise<CachedResult<T>> => {
     const response = await fetch(
       `${CMS_URL}/api/content/v1/${path}?${queryString}`,
       {
-        headers: {Accept: 'application/json'},
+        headers: {
+          Accept: 'application/json',
+          'Accept-Encoding': 'identity',
+        },
         signal: controller.signal,
       },
     );

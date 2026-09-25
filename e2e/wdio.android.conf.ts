@@ -1,7 +1,7 @@
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 
-import {StubCMS} from './stub/cms';
+import {StubCMS, StubControlClient} from './stub/cms';
 
 /**
  * Android end-to-end configuration.
@@ -29,8 +29,18 @@ const APK =
 
 const stub = new StubCMS(STUB_PORT);
 
-/** Exposed to the specs so they can switch the stub's behaviour mid-journey. */
-export const stubCMS = stub;
+/**
+ * Exposed to the specs so they can switch the stub's behaviour mid-journey.
+ *
+ * This is a `StubControlClient`, not the `stub` object above, and that
+ * distinction is load-bearing. `@wdio/local-runner` executes spec files in a
+ * worker process separate from the one that runs `onPrepare` below - a spec
+ * file mutating `stub` directly would be mutating a dead copy in its own
+ * process, invisible to the real server. The control client talks to the real
+ * server over HTTP instead, which is the one channel that actually crosses
+ * that process boundary. See the comment on `StubCMS` for how this was found.
+ */
+export const stubCMS = new StubControlClient(`http://127.0.0.1:${STUB_PORT}`);
 
 export const config: WebdriverIO.Config = {
   runner: 'local',
@@ -114,8 +124,11 @@ export const config: WebdriverIO.Config = {
     if (PROFILE === 'stub') await stub.stop();
   },
 
-  beforeTest: () => {
-    if (PROFILE === 'stub') stub.reset();
+  beforeTest: async () => {
+    // Runs in the worker process, so this goes through the same control
+    // client the specs use - `stub.reset()` here would hit the same dead
+    // copy the specs used to hit.
+    if (PROFILE === 'stub') await stubCMS.reset();
   },
 
   /**

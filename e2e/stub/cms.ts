@@ -15,9 +15,26 @@
  * path still exercises the real contract shape. Only the *behaviour* is
  * controlled here, never the shape.
  *
- * Built on the Node http module rather than a framework: it serves four routes
- * and adding a web framework to a mobile repository for that would be a poor
- * trade.
+ * Built on the Node http module rather than a framework: it serves a handful
+ * of routes and adding a web framework to a mobile repository for that would
+ * be a poor trade.
+ *
+ * The server and the spec file that drives it run in different OS processes.
+ * `@wdio/local-runner` (WebdriverIO's default runner) executes each spec file
+ * in its own worker process, separate from the one that evaluates
+ * `wdio.android.conf.ts`'s `onPrepare` hook - confirmed directly by logging
+ * `process.pid` from both and finding two different numbers. A spec file that
+ * imported the `StubCMS` instance and called `setMode()` on it was therefore
+ * mutating an unrelated in-memory copy: same class, different process,
+ * nothing in common with the object whose `handle()` method was actually
+ * answering the device's HTTP requests. Every "healthy" response the app
+ * received during degradation and operational-state journeys was correct by
+ * coincidence, not by the mode the test thought it had set.
+ *
+ * The fix is `/__control/*`: the only channel that genuinely crosses a
+ * process boundary on the same machine is the one already crossing the much
+ * larger boundary to the device - HTTP. `StubControlClient` in this same file
+ * is a stateless wrapper around it, safe to construct fresh in any process.
  */
 
 import {createServer, type IncomingMessage, type Server, type ServerResponse} from 'node:http';
@@ -92,6 +109,17 @@ export class StubCMS {
 
   private async handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const url = new URL(request.url ?? '/', `http://localhost:${this.port}`);
+
+    if (url.pathname === '/__control/mode' && request.method === 'POST') {
+      const body = await readJsonBody<{mode: StubMode}>(request);
+      this.setMode(body.mode);
+      return this.send(response, 204, undefined);
+    }
+    if (url.pathname === '/__control/reset' && request.method === 'POST') {
+      this.reset();
+      return this.send(response, 204, undefined);
+    }
+
     this.requests.push({path: url.pathname, query: url.searchParams});
 
     if (this.mode.kind === 'slow') {
@@ -169,6 +197,11 @@ export class StubCMS {
   }
 
   private send(response: ServerResponse, status: number, body: unknown): void {
+    if (body === undefined) {
+      response.writeHead(status, {'Cache-Control': 'no-store'});
+      response.end();
+      return;
+    }
     const payload = JSON.stringify(body);
     response.writeHead(status, {
       'Content-Type': 'application/json',
@@ -176,5 +209,41 @@ export class StubCMS {
       'Cache-Control': 'no-store',
     });
     response.end(payload);
+  }
+}
+
+const readJsonBody = async <T>(request: IncomingMessage): Promise<T> => {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) {
+    chunks.push(chunk as Buffer);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString('utf-8')) as T;
+};
+
+/**
+ * A stateless client for the `/__control/*` endpoints, safe to construct in
+ * any process - see the module-level comment for why that safety is the
+ * entire point of this class existing.
+ */
+export class StubControlClient {
+  constructor(private readonly baseUrl: string) {}
+
+  async setMode(mode: StubMode): Promise<void> {
+    await this.post('/__control/mode', {mode});
+  }
+
+  async reset(): Promise<void> {
+    await this.post('/__control/reset');
+  }
+
+  private async post(path: string, body?: unknown): Promise<void> {
+    const response = await fetch(`${this.baseUrl}${path}`, {
+      method: 'POST',
+      headers: body ? {'Content-Type': 'application/json'} : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (!response.ok) {
+      throw new Error(`Stub CMS control request to ${path} failed: ${response.status}`);
+    }
   }
 }

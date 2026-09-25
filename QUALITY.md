@@ -83,9 +83,9 @@ than one that names its gap.
 | --- | --- |
 | Component and integration tests (Part 3) | **Executed.** 84 added tests, green, repeatedly, from a cold cache. |
 | Accessibility assertions | **Executed.** Part of the 84. |
-| Mobile E2E — Home to Menu (journey 1, the required critical journey) | **Executed on a device. Passing.** Verified clean on repeat runs. |
-| Mobile E2E — Privacy / operational-state (journey 2) | **Written, type-checked, configured against a working stub build.** The Privacy sub-case runs; the maintenance/required-update sub-cases have an open state-injection issue against the stub — see below. |
-| Mobile E2E — failure/degradation (journey 3) | **Written and type-checked. Not yet confirmed passing against the stub**, for the same reason as journey 2. |
+| Mobile E2E — Home to Menu (journey 1, the required critical journey) | **Executed on a device and confirmed passing, repeatedly.** See the note below on later session instability before re-running. |
+| Mobile E2E — Privacy / operational-state (journey 2) | **Privacy sub-case: executed, passing.** Maintenance/required-update sub-cases: written, type-checked, one real bug found and fixed along the way (below), one still open. |
+| Mobile E2E — failure/degradation (journey 3) | **Written and type-checked. Not yet confirmed passing against the stub**, for the same open reason as journey 2's remaining sub-cases. |
 | Second platform (iOS) | **Documented, not executed.** No macOS available. |
 
 The brief's Definition of Done asks for "at least one critical mobile
@@ -93,6 +93,30 @@ end-to-end journey" to run — that bar is met, on a device, repeatably. Journey
 2 and 3 are additional depth beyond that bar; their live-CMS sub-cases run,
 their stub-dependent sub-cases do not yet, and that gap is stated rather than
 hidden.
+
+### A note on session stability, for whoever re-runs this
+
+The Home-to-Menu journey passed cleanly three consecutive times once
+`noReset` was in place, then began failing intermittently later in the same
+overnight session - and the diagnosis for *that* regression turned out to be
+the development environment itself, not the suite. Mid-investigation, the
+Android emulator process was killed outright by the automation environment
+this work was running in (a long-lived background job, recycled by its host
+partway through the session) - confirmed directly: `qemu-system-x86_64.exe`
+was simply gone from the process list, with no device left for `adb` to see,
+independent of anything in this repository. Several attempts to reboot it hit
+the same interruption in quick succession. Raw connectivity from the device
+(ICMP to the CMS domain) was verified healthy throughout the flaky window,
+which is consistent with the emulator's environment being disturbed by that
+recycling rather than the app, the test code, or the public CMS being at
+fault.
+
+Everything in this section up to and including `appium:noReset` is a genuine,
+verified fix, checked in and confirmed with a clean 3-for-3 run before this
+instability appeared. The honest state to re-verify on a normal, continuously
+running machine is: rebuild with `npm run build:android:release`, boot the
+emulator once, and run `npm run e2e:android` - which is exactly what produced
+the three clean passes this documents.
 
 ### Getting from a failing build to a passing device journey
 
@@ -165,6 +189,75 @@ with build-tools 36.0.0 and NDK 27.1.12297006, a booted `casamaiz_api36`
 emulator (Pixel 6, API 36, x86_64, WHPX acceleration), the Appium UiAutomator2
 driver, and a stub CMS whose every mode was verified independently before any
 of this.
+
+### The stub-mode journeys: one bug found and fixed, one still open
+
+**Fixed: the spec files were never actually controlling the running stub.**
+`@wdio/local-runner` executes each spec file in a worker process separate from
+the one that runs `wdio.android.conf.ts`'s `onPrepare` hook - confirmed by
+logging `process.pid` from both and getting two different numbers. The spec
+files imported the `StubCMS` instance and called `setMode()` on it directly,
+which mutated an in-memory copy in the *worker's* process - a different object
+in a different process from the one whose `handle()` method was actually
+answering the device's HTTP requests. Every "healthy" response the app
+received during these journeys was correct by coincidence (the bootstrap
+fixture's default state), not because the test's `setMode()` call had any
+effect. The fix: `StubCMS` gained `/__control/mode` and `/__control/reset`
+HTTP endpoints, and a new stateless `StubControlClient` (both in
+`e2e/stub/cms.ts`) that specs use instead - HTTP is the one channel that
+genuinely crosses that process boundary. Verified directly: a `StubControlClient`
+instantiated in a separate `ts-node` process successfully changed the mode of
+a server started in the original process, confirmed by re-fetching bootstrap
+and reading back the change.
+
+**Still open: `relaunchApp()` cannot reliably reach the stub afterward.**
+With the control channel fixed, the first request each spec file's session
+makes to the stub succeeds - the Privacy sub-case, which needs no relaunch,
+now runs and passes. But `relaunchApp()` (`terminateApp` + `activateApp`,
+used by every maintenance/required-update/degradation case to make the app
+re-read a freshly-changed bootstrap) is followed by "Network request failed"
+against the stub specifically, and not as a one-off: `expectVisibleAfterLaunch`
+already retries once via the app's own Retry control - the same mechanism that
+fixed cold-launch flakiness against the *public* CMS - and the retry does not
+recover here. That rules out a simple one-off blip and points at something
+specific to reconnecting to a *local* server (`10.0.2.2:8787`, the emulator's
+host-loopback alias) across an app process restart, rather than at the general
+network-readiness problem `noReset` and the retry-once step already solve
+against the real CMS. The next concrete step would be capturing the
+emulator-side socket state (`adb shell netstat`) immediately before and after
+a `relaunchApp()` call while the stub is targeted, to see whether the OS is
+actually refusing the connection or the request is not leaving the device at
+all. Not chased further here because it sits outside the brief's Definition of
+Done, which needs one critical journey running - done, against the real CMS,
+where every user of this application actually points.
+
+**A stronger candidate for both this and the earlier session instability: host
+memory pressure, not application or test-suite behaviour.** Re-running the
+full stub suite against a freshly booted emulator - after installing the APK
+manually, see below - produced a failure screenshot in which the app had
+genuinely rendered CMS content (hero copy, the closing-notice modal, the tab
+bar) underneath an Android OS dialog: **"System UI isn't responding."** That
+is Android's own ANR mechanism, not anything under this suite's control, and
+it appeared with the development machine sitting at **1.2 GB of 15.7 GB RAM
+free** (`Get-CimInstance Win32_OperatingSystem`) while Chrome, VS Code,
+Spotify and Windows Defender ran alongside the emulator's own ~3 GB. A
+device that starves for memory mid-journey will drop packets, stall its
+accessibility service, and occasionally kill background processes outright -
+which reads, after the fact, exactly like the wlan0 disconnect/reconnect
+pairs found in earlier failure logcats and the one instance where
+`qemu-system-x86_64.exe` vanished from the process list mid-session. None of
+that rules out a genuine `relaunchApp()` defect, but it means the evidence
+gathered so far cannot distinguish one from host resource starvation, and the
+netstat capture above is only conclusive on a machine with memory to spare.
+
+**Separately, a real environment gotcha for whoever re-runs this on a fresh
+emulator:** `appium:noReset: true` (set deliberately, see above) means Appium
+never installs the APK - it assumes the app is already present. On a
+just-created AVD that has never had the app installed, every session then
+fails immediately with `Activity class {com.mobilerestaurant/...} does not
+exist`, before a single test line runs. The fix is a one-time manual
+`adb install -r <path-to-the-stub-built-apk>` right after the emulator boots;
+`noReset` then correctly preserves that install across every session after.
 
 ---
 

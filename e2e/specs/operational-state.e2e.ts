@@ -18,7 +18,7 @@
  */
 
 import {operational, screens, states, testId} from '../support/selectors';
-import {expectVisible, relaunchApp, waitForScreenSettled} from '../support/app';
+import {expectVisible, expectVisibleAfterLaunch, relaunchApp, waitForScreenSettled} from '../support/app';
 import {stubCMS} from '../wdio.android.conf';
 
 const usingStub = (process.env.E2E_PROFILE ?? 'live') === 'stub';
@@ -52,12 +52,12 @@ describe('CMS destinations and operational states', () => {
     });
 
     it('blocks the application when the CMS reports maintenance', async () => {
-      stubCMS.setMode({kind: 'maintenance', message: 'Back at 18:00.'});
+      await stubCMS.setMode({kind: 'maintenance', message: 'Back at 18:00.'});
       await relaunchApp();
 
       // The gate has to win over content. A maintenance notice rendered behind
       // a usable Home is the same as no gate at all.
-      await expectVisible(
+      await expectVisibleAfterLaunch(
         operational.maintenanceScreen(),
         'The CMS reported maintenance and the application let the user through anyway',
       );
@@ -67,13 +67,13 @@ describe('CMS destinations and operational states', () => {
     });
 
     it('lets the user back in once maintenance clears, without a reinstall', async () => {
-      stubCMS.setMode({kind: 'maintenance', message: 'Back at 18:00.'});
+      await stubCMS.setMode({kind: 'maintenance', message: 'Back at 18:00.'});
       await relaunchApp();
-      await expectVisible(operational.maintenanceScreen(), 'Maintenance was not presented');
+      await expectVisibleAfterLaunch(operational.maintenanceScreen(), 'Maintenance was not presented');
 
       // Recovery is the half that usually breaks: a gate that cannot be left
       // without killing the app strands every user until they reinstall.
-      stubCMS.setMode({kind: 'healthy'});
+      await stubCMS.setMode({kind: 'healthy'});
       await (await $(operational.maintenanceRetry())).click();
 
       const outcome = await waitForScreenSettled(screens.cmsPage('home'));
@@ -81,10 +81,10 @@ describe('CMS destinations and operational states', () => {
     });
 
     it('requires an update when the installed version is below the published minimum', async () => {
-      stubCMS.setMode({kind: 'requiredUpdate', minimumVersion: '99.0.0'});
+      await stubCMS.setMode({kind: 'requiredUpdate', minimumVersion: '99.0.0'});
       await relaunchApp();
 
-      await expectVisible(
+      await expectVisibleAfterLaunch(
         operational.updateModal(),
         'The CMS required an update newer than the installed version and the application did not present it',
       );
@@ -98,7 +98,7 @@ describe('CMS destinations and operational states', () => {
     it('does not block a client that already satisfies the minimum version', async () => {
       // The inverse assertion, which is what stops the gate from being wired
       // "always on" and passing the test above for the wrong reason.
-      stubCMS.setMode({kind: 'requiredUpdate', minimumVersion: '0.0.1'});
+      await stubCMS.setMode({kind: 'requiredUpdate', minimumVersion: '0.0.1'});
       await relaunchApp();
 
       const outcome = await waitForScreenSettled(screens.cmsPage('home'));

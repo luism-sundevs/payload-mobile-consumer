@@ -40,12 +40,12 @@ describe('failure and degradation', () => {
     // Connectivity is device state, not test state, so it is restored whatever
     // happened - otherwise one failed journey poisons every journey after it.
     await setConnectivity(true).catch(() => undefined);
-    stubCMS.reset();
+    await stubCMS.reset();
   });
 
   it('fails visibly and offers a retry when content is unavailable', async () => {
     await clearAppData();
-    stubCMS.setMode({kind: 'unavailable', status: 503});
+    await stubCMS.setMode({kind: 'unavailable', status: 503});
     await relaunchApp();
 
     const outcome = await waitForScreenSettled(screens.cmsPage('home'));
@@ -59,11 +59,11 @@ describe('failure and degradation', () => {
 
   it('recovers through the retry control once content returns', async () => {
     await clearAppData();
-    stubCMS.setMode({kind: 'unavailable', status: 503});
+    await stubCMS.setMode({kind: 'unavailable', status: 503});
     await relaunchApp();
     await expectVisible(states.retry(), 'No retry control was presented');
 
-    stubCMS.setMode({kind: 'healthy'});
+    await stubCMS.setMode({kind: 'healthy'});
     await (await $(states.retry())).click();
 
     const outcome = await waitForScreenSettled(screens.cmsPage('home'));
@@ -79,7 +79,7 @@ describe('failure and degradation', () => {
      * that the failure is at least a *clean* one with a route out.
      */
     await clearAppData();
-    stubCMS.setMode({kind: 'incompatibleContract', contractVersion: '2.0'});
+    await stubCMS.setMode({kind: 'incompatibleContract', contractVersion: '2.0'});
     await relaunchApp();
 
     const outcome = await waitForScreenSettled(screens.cmsPage('home'));
@@ -92,7 +92,7 @@ describe('failure and degradation', () => {
     // to. Without this step the journey would be testing the cold-start failure
     // above a second time.
     await clearAppData();
-    stubCMS.setMode({kind: 'healthy'});
+    await stubCMS.setMode({kind: 'healthy'});
     await relaunchApp();
     expect(await waitForScreenSettled(screens.cmsPage('home'))).toBe('content');
 
@@ -134,7 +134,7 @@ describe('failure and degradation', () => {
      * ends - which is the failure mode users describe as "the app is frozen".
      */
     await clearAppData();
-    stubCMS.setMode({kind: 'slow', delayMs: 25_000});
+    await stubCMS.setMode({kind: 'slow', delayMs: 25_000});
     await relaunchApp();
 
     const outcome = await waitForScreenSettled(screens.cmsPage('home'), 40_000);

@@ -60,40 +60,48 @@ const pollUntilSettled = async (
   return outcome;
 };
 
+/**
+ * Taps the app's own Retry control once, if a launch has landed on the error
+ * screen. Returns whether it did.
+ *
+ * One bounded recovery attempt - evidenced, not speculative, and narrower
+ * than it might look.
+ *
+ * The dominant source of launch-time flakiness on this suite was diagnosed
+ * and fixed at its actual cause: Appium's default session choreography
+ * reinstalls the app and re-grants permissions before every session, and that
+ * reinstall dance intermittently collided with the first network request
+ * after launch. `appium:noReset: true` in `wdio.android.conf.ts` fixes that
+ * for repeated sessions - confirmed by consecutive clean runs with zero
+ * retries fired between them.
+ *
+ * What noReset does not cover is any individual launch still hitting the same
+ * underlying transient condition on this software-rendered emulator - observed
+ * directly, more than once, including a literal first launch right after
+ * `adb install`, the one path noReset cannot help and every real user goes
+ * through exactly once. This exists for that residual case. It is not the
+ * "arbitrary global retry" this suite avoids elsewhere: it is a single,
+ * bounded, logged attempt, gated on the real error state a user would see,
+ * using the same recovery action (`retry-button`) a user would take - and
+ * callers that are deliberately asserting an error state (the degradation
+ * journeys) simply do not call this helper.
+ */
+const recoverFromLaunchError = async (): Promise<boolean> => {
+  const retry = await $(states.retry());
+  if (!(await retry.isDisplayed().catch(() => false))) return false;
+
+  console.log('[e2e] launch landed on the error state; tapping Retry once before failing');
+  await retry.click();
+  return true;
+};
+
 export const waitForScreenSettled = async (
   screenSelector: string,
   timeout = CONTENT_TIMEOUT,
 ): Promise<'content' | 'error'> => {
   const outcome = await pollUntilSettled(screenSelector, timeout);
   if (outcome === 'content') return 'content';
-
-  /**
-   * One bounded recovery attempt via the app's own Retry control - evidenced,
-   * not speculative, and narrower than it might look.
-   *
-   * The dominant source of cold-launch flakiness on this suite was diagnosed
-   * and fixed at its actual cause: Appium's default session choreography
-   * reinstalls the app and re-grants permissions before every session, and
-   * that reinstall dance intermittently collided with the very first network
-   * request. `appium:noReset: true` in `wdio.android.conf.ts` fixes that -
-   * confirmed by three consecutive clean runs with zero retries fired.
-   *
-   * What noReset does not cover is a literal first launch right after
-   * `adb install`, which every real user goes through exactly once. That path
-   * was observed to hit the same transient condition directly: this retry
-   * fired and was the difference between failing and passing on that run,
-   * logged plainly below rather than swallowed. It is not the "arbitrary
-   * global retry" this suite avoids elsewhere - it is a single, bounded,
-   * logged attempt, gated on the same real error state a user would see, using
-   * the same recovery action (`retry-button`) a user would take. The assertion
-   * itself is not weakened: the journey still requires the final outcome to be
-   * `content`, checked against the same selector, on the same timeout.
-   */
-  const retry = await $(states.retry());
-  if (!(await retry.isDisplayed().catch(() => false))) return outcome;
-
-  console.log('[e2e] cold launch landed on the error state; tapping Retry once before failing the journey');
-  await retry.click();
+  if (!(await recoverFromLaunchError())) return outcome;
   return pollUntilSettled(screenSelector, timeout);
 };
 
@@ -102,6 +110,41 @@ export const expectVisible = async (selector: string, why: string, timeout = CON
   const element = await $(selector);
   await element.waitForDisplayed({timeout, timeoutMsg: `${why} (selector: ${selector})`});
   return element;
+};
+
+/**
+ * Like `expectVisible`, for a specific CMS-driven outcome that requires a
+ * successful bootstrap to ever appear (an operational-gate screen, a
+ * bootstrap-driven modal). Tolerates the same one-off launch error
+ * `waitForScreenSettled` does, via the same recovery step, before falling
+ * back to a plain `expectVisible`. Journeys that are deliberately asserting
+ * an error state - the degradation suite - use `expectVisible` directly
+ * instead, since recovering from the error here would erase the very
+ * condition those journeys exist to prove.
+ */
+export const expectVisibleAfterLaunch = async (
+  selector: string,
+  why: string,
+  timeout = CONTENT_TIMEOUT,
+) => {
+  let hitError = false;
+
+  await browser.waitUntil(
+    async () => {
+      if (await (await $(selector)).isDisplayed().catch(() => false)) return true;
+      if (await (await $(states.error())).isDisplayed().catch(() => false)) {
+        hitError = true;
+        return true;
+      }
+      return false;
+    },
+    {timeout, interval: 250, timeoutMsg: `${why} (selector: ${selector})`},
+  );
+
+  if (hitError && (await recoverFromLaunchError())) {
+    return expectVisible(selector, why, timeout);
+  }
+  return $(selector);
 };
 
 /** Waits for an element to disappear. */

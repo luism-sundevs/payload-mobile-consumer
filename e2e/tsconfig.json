@@ -1,0 +1,18 @@
+{
+  "//": "Standalone rather than extending the root config: the end-to-end suite runs in Node under ts-node, not in the React Native runtime, and needs WebdriverIO, Mocha and Node globals the application must never see.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "strict": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
+    "types": ["node", "mocha", "@wdio/globals/types", "expect-webdriverio"]
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules"]
+}

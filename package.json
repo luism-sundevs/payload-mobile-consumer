@@ -9,8 +9,17 @@
     "lint": "eslint .",
     "start": "react-native start",
     "test": "jest",
-    "test:ci": "jest --runInBand --coverage",
-    "typecheck": "tsc --noEmit"
+    "test:ci": "jest --runInBand --coverage --reporters=default --reporters=jest-junit",
+    "typecheck": "tsc --noEmit",
+    "test:report": "jest --reporters=default --reporters=jest-junit",
+    "test:candidate": "jest __tests__/candidate",
+    "test:baseline": "jest --testPathIgnorePatterns=candidate",
+    "typecheck:e2e": "tsc --noEmit -p e2e/tsconfig.json",
+    "e2e:android": "wdio run e2e/wdio.android.conf.ts",
+    "e2e:android:stub": "cross-env E2E_PROFILE=stub wdio run e2e/wdio.android.conf.ts",
+    "e2e:ios": "wdio run e2e/wdio.ios.conf.ts",
+    "build:android:debug": "cd android && gradlew assembleDebug -PreactNativeArchitectures=x86_64",
+    "build:android:release": "cd android && gradlew assembleRelease -PreactNativeArchitectures=x86_64"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^3.1.1",
@@ -42,15 +51,35 @@
     "@react-native/typescript-config": "0.86.0",
     "@testing-library/react-native": "^14.0.1",
     "@types/jest": "^29.5.13",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^26.6.2",
     "@types/react": "^19.2.0",
     "@types/react-test-renderer": "^19.1.0",
+    "@wdio/appium-service": "^9.32.0",
+    "@wdio/cli": "^9.32.0",
+    "@wdio/junit-reporter": "^9.32.0",
+    "@wdio/local-runner": "^9.32.0",
+    "@wdio/mocha-framework": "^9.32.0",
+    "@wdio/spec-reporter": "^9.32.0",
+    "appium": "^3.7.0",
+    "appium-uiautomator2-driver": "^8.7.0",
+    "cross-env": "^10.1.0",
     "eslint": "^8.19.0",
     "jest": "^29.6.3",
+    "jest-junit": "^17.0.0",
     "prettier": "2.8.8",
     "react-test-renderer": "19.2.3",
+    "ts-node": "^10.9.2",
     "typescript": "^5.8.3"
   },
   "engines": {
     "node": ">= 22.11.0"
+  },
+  "jest-junit": {
+    "outputDirectory": "reports",
+    "outputName": "junit.xml",
+    "classNameTemplate": "{filepath}",
+    "titleTemplate": "{title}",
+    "ancestorSeparator": " > "
   }
 }
